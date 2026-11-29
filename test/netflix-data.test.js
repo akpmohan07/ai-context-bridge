@@ -76,7 +76,7 @@ const episodeMeta = {
   getSeason: () => ({ _season: { seq: 1 } }),
   getEpisodeNumber: () => 5,
   getEpisodeTitle: () => 'Spirited Away',
-  getReleaseYear: () => 2024,
+  getYear: () => 2024, // what Netflix's player has (2026-11)
 };
 const movieMeta = { getTitle: () => 'Allen', isEpisodic: () => false, getReleaseYear: () => 2023 };
 

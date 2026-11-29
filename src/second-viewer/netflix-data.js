@@ -46,7 +46,7 @@ export function describeVideo(id, video) {
   const title = call('getTitle');
   if (typeof title !== 'string' || !title) return null;
   const episodic = call('isEpisodic') === true;
-  const d = { id: String(id), kind: episodic ? 'episode' : 'movie', title, year: call('getReleaseYear') ?? null };
+  const d = { id: String(id), kind: episodic ? 'episode' : 'movie', title, year: call('getYear') ?? call('getReleaseYear') ?? null };
   const synopsis = call('getSynopsis');
   if (typeof synopsis === 'string') d.synopsis = synopsis;
   if (episodic) {
