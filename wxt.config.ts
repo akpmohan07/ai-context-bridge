@@ -15,8 +15,8 @@ export default defineConfig({
     // chrome.scripting.* anywhere. Unnecessary permissions risk store
     // rejection (Edge's submission form says so explicitly) and just scare
     // users at install for no reason.
-    // 'scripting' is for the Second Viewer link only (unpublished branch): it puts the YouTube
-    // scripts into tabs that were already open when the extension was installed or reloaded.
+    // 'scripting' is for the Second Viewer link only (unpublished branch): it puts the YouTube and
+    // Netflix scripts into tabs that were already open when the extension was installed or reloaded.
     permissions: ['webRequest', 'tabs', 'storage', 'scripting'],
     host_permissions: [
       'https://chatgpt.com/*',
@@ -25,6 +25,8 @@ export default defineConfig({
       'https://*.medium.com/*',
       // Second Viewer link (unpublished branch): YouTube pages and the local Second Viewer server.
       'https://www.youtube.com/*',
+      // Netflix (personal branch #40, not for the store build).
+      'https://www.netflix.com/*',
       'http://127.0.0.1/*',
     ],
     action: {

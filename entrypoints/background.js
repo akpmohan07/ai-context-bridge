@@ -1,7 +1,7 @@
 import { startSecondViewerLink } from '../src/second-viewer/link.js';
 
 export default defineBackground(() => {
-  // Second Viewer link (unpublished branch): YouTube <-> the Second Viewer app on this Mac.
+  // Second Viewer link (unpublished branch): YouTube and Netflix <-> the Second Viewer app on this Mac.
   startSecondViewerLink();
 
   // v1.x had one shared `timerEnabled` for Time Awareness; v3 splits it per
