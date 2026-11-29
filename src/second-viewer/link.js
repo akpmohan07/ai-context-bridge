@@ -1,19 +1,28 @@
 // Background side of the Second Viewer link: one WebSocket to the Second Viewer server on
 // this Mac. The server sends {id, method, params}; we answer {id, result} or {id, error}.
 // The socket stays quiet except for a ping every 20 s (that ping is what keeps an MV3
-// service worker alive), and closes itself when no YouTube tab is open.
+// service worker alive), and closes itself when no YouTube or Netflix tab is open.
 
 const SERVER = 'ws://127.0.0.1:8781';
-const YOUTUBE_TABS = { url: 'https://www.youtube.com/*' };
+const PLAYER_TABS = { url: ['https://www.youtube.com/*', 'https://www.netflix.com/*'] };
+
+// The two scripts per site: page world (player API, captions) and isolated (message relay).
+const SCRIPTS = {
+  youtube: ['content-scripts/youtube-main.js', 'content-scripts/youtube.js'],
+  netflix: ['content-scripts/netflix-main.js', 'content-scripts/netflix.js'],
+};
+const siteOf = (url) => (/^https:\/\/www\.netflix\.com\//.test(url || '') ? 'netflix' : 'youtube');
 
 let ws = null;
 let pinger = null;
 
 // Content scripts only reach pages loaded after the extension was installed or reloaded.
-// A YouTube tab that was already open has none, so put them in on first contact.
-async function injectYouTubeScripts(tabId) {
-  await chrome.scripting.executeScript({ target: { tabId }, files: ['content-scripts/youtube-main.js'], world: 'MAIN' });
-  await chrome.scripting.executeScript({ target: { tabId }, files: ['content-scripts/youtube.js'] });
+// A player tab that was already open has none, so put them in on first contact.
+async function injectScripts(tabId) {
+  const tab = await chrome.tabs.get(tabId);
+  const [main, relay] = SCRIPTS[siteOf(tab.url)];
+  await chrome.scripting.executeScript({ target: { tabId }, files: [main], world: 'MAIN' });
+  await chrome.scripting.executeScript({ target: { tabId }, files: [relay] });
 }
 
 async function askTab(tabId, method, params) {
@@ -21,7 +30,7 @@ async function askTab(tabId, method, params) {
     return await chrome.tabs.sendMessage(tabId, { sv: method, params });
   } catch (e) {
     if (!/Receiving end does not exist|Could not establish connection/i.test(String(e?.message))) throw e;
-    await injectYouTubeScripts(tabId);
+    await injectScripts(tabId);
     return chrome.tabs.sendMessage(tabId, { sv: method, params });
   }
 }
@@ -29,7 +38,7 @@ async function askTab(tabId, method, params) {
 function sendToTab(tabId, method, timeoutMs, params) {
   return Promise.race([
     askTab(tabId, method, params).then((r) => {
-      if (!r) throw new Error('no answer from the YouTube tab (reload it?)');
+      if (!r) throw new Error('no answer from the tab (reload it?)');
       if (r.error) throw new Error(r.error);
       return r.result;
     }),
@@ -38,13 +47,13 @@ function sendToTab(tabId, method, timeoutMs, params) {
 }
 
 async function listTabs() {
-  const tabs = await chrome.tabs.query(YOUTUBE_TABS);
+  const tabs = await chrome.tabs.query(PLAYER_TABS);
   const out = [];
   await Promise.all(
     tabs.map(async (tab) => {
       try {
         const s = await sendToTab(tab.id, 'status', 2500);
-        if (s?.videoId) out.push({ tabId: tab.id, ...s, front: tab.active && s.visible });
+        if (s?.videoId) out.push({ tabId: tab.id, site: siteOf(tab.url), ...s, front: tab.active && s.visible });
       } catch {
         // tab without our content script (opened before install) or busy
       }
@@ -75,7 +84,7 @@ function connect() {
   socket.onopen = () => {
     clearInterval(pinger);
     pinger = setInterval(async () => {
-      if ((await chrome.tabs.query(YOUTUBE_TABS)).length === 0) {
+      if ((await chrome.tabs.query(PLAYER_TABS)).length === 0) {
         socket.close(); // nothing to watch: let the worker sleep
         return;
       }
@@ -87,12 +96,12 @@ function connect() {
     if (ws === socket) ws = null;
     clearInterval(pinger);
   };
-  socket.onerror = () => {}; // server not running; the next hello from a YouTube tab retries
+  socket.onerror = () => {}; // server not running; the next hello from a player tab retries
 }
 
 export function startSecondViewerLink() {
   chrome.runtime.onMessage.addListener((message) => {
     if (message?.svHello) connect();
   });
-  chrome.tabs.query(YOUTUBE_TABS).then((tabs) => tabs.length && connect());
+  chrome.tabs.query(PLAYER_TABS).then((tabs) => tabs.length && connect());
 }
