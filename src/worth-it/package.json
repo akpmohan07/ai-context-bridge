@@ -1,0 +1,4 @@
+{
+  "//": "Lets the Node companion (companion/worth-it/) import this folder as ES modules without a typeless-package warning. The extension build bundles it like any other src/ module.",
+  "type": "module"
+}

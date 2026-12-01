@@ -26,6 +26,8 @@ module.exports = defineConfig({
         'src/usage/claude-usage.js',
         'src/ui/menu-item.js',
         'src/second-viewer/netflix-data.js',
+        'src/worth-it/score.js',
+        'src/worth-it/feeds.js',
       ],
       // Merge gate (CI `unit`, #37): the run fails if coverage drops below
       // these floors, set just under today's numbers. Raise them as coverage
@@ -38,6 +40,9 @@ module.exports = defineConfig({
         // Usage tracking is the newest and most stateful logic: keep it
         // near-complete.
         'src/usage/**': { statements: 99, branches: 93, functions: 100, lines: 100 },
+        // The Worth-it score formula (#39): every weight and branch decides a
+        // Watch/Skip, so keep it fully covered.
+        'src/worth-it/**': { statements: 100, branches: 95, functions: 100, lines: 100 },
       },
     },
   },

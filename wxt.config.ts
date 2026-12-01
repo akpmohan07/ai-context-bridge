@@ -4,6 +4,16 @@ import { defineConfig } from 'wxt';
 // (matches / run_at live in the entrypoint files). version/name/description
 // come from package.json unless overridden here.
 export default defineConfig({
+  hooks: {
+    // WXT adds a runtime-registered content script's matches to
+    // host_permissions. The "Worth it?" Inoreader script (#39) must stay
+    // optional — granted from the popup toggle — so take them back out.
+    'build:manifestGenerated': (_wxt, manifest) => {
+      const optional = new Set(manifest.optional_host_permissions ?? []);
+      if (manifest.host_permissions) manifest.host_permissions = manifest.host_permissions.filter(h => !optional.has(h));
+      if (manifest.permissions) manifest.permissions = manifest.permissions.filter(p => !optional.has(p));
+    },
+  },
   manifest: {
     name: 'AI Context Bridge',
     description:
@@ -24,6 +34,15 @@ export default defineConfig({
       'https://www.youtube.com/*',
       'https://www.netflix.com/*',
       'http://127.0.0.1/*',
+    ],
+    // "Worth it?" (#39): asked for only when the user turns it on in the popup.
+    // 'scripting' and www.youtube.com are already required (Second Viewer), so
+    // Worth it? asks only for native messaging plus the Inoreader / bare
+    // youtube.com origins it adds.
+    optional_permissions: ['nativeMessaging'],
+    optional_host_permissions: [
+      'https://www.inoreader.com/*', 'https://inoreader.com/*',
+      'https://youtube.com/*',
     ],
     action: {
       default_title: 'AI Context Bridge - Transfer context between AI platforms',

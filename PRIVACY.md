@@ -9,6 +9,9 @@ AI Context Bridge is built around one principle: everything happens locally in y
 - The completion of one specific ChatGPT network request (`https://chatgpt.com/backend-api/f/conversation`), for the Summarize and Continue / Get Claude's Opinion features. Only the request's completion is observed, never its contents.
 - Your Claude usage numbers, for the unused-capacity view in the popup. Every 5 minutes, and when you open claude.ai or the popup, the extension asks claude.ai for the same usage percentages its own Settings → Usage page shows (`https://claude.ai/api/organizations/{id}/usage`), using your existing claude.ai login in this browser. It reads only the weekly and 5-hour session usage percentages and when each resets, never your chats, files or account details. Only the latest session percentage is kept; it has no history. Turn off **Usage Tracking** in the popup to stop these reads; numbers already stored stay on the device.
 
+- **Second Viewer link (YouTube and Netflix).** When a YouTube or Netflix tab is open, the extension tries to connect to the Second Viewer app on your own computer (`ws://127.0.0.1:8781`). If that app isn't running, nothing happens. If it is, the app can ask for the playing video's title, position, captions or subtitles and a frame of the video, and can pause, play or seek it. This data goes only to that app on your computer, never over the internet by the extension.
+- **Optional, off by default: Worth it? on Inoreader and YouTube.** Each has a separate popup toggle and asks only for that site's access plus native messaging. On Inoreader, the extension reads YouTube video IDs shown in the feed and looks up their saved scores. On a YouTube watch page, it reads the open video's ID and can start scoring it when you click **Score this video**. IDs go to the companion program on your computer; the extension itself sends nothing elsewhere. The companion is separate, optional software you install yourself (see `companion/worth-it/README.md` for what it sends and where).
+
 Page content is used for exactly one purpose: handing it off to an AI chat you choose (Claude, ChatGPT, or Gemini), by opening a new tab to that AI and inserting the content into its message box. Usage numbers are used only to draw the usage view in the popup.
 
 ## What is stored, and where
@@ -20,7 +23,7 @@ Page content is used for exactly one purpose: handing it off to an AI chat you c
 
 - Operate a server, collect analytics, or use any tracking or telemetry.
 - Collect, transmit, or sell personal information, browsing history, keystrokes, or account credentials.
-- Access any site beyond the ones it's built for (Reddit, Medium, ChatGPT, Claude.ai, Gemini). No broad host permission is requested.
+- Access any site beyond the ones it's built for (Reddit, Medium, ChatGPT, Claude.ai, Gemini, YouTube, Netflix, the Second Viewer app on your own computer, and Inoreader only if you turn on its Worth it? toggle). No broad host permission is requested.
 - Share data with any third party, for any purpose.
 
 ## Source code

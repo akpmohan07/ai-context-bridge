@@ -1,5 +1,44 @@
 import { USAGE_ALARM, scheduleUsageCapture, captureUsage } from '../src/usage/scheduler.js';
 import { startSecondViewerLink } from '../src/second-viewer/link.js';
+import { NATIVE_HOST, INOREADER_ORIGINS } from '../src/worth-it/badge.js';
+import { Defaults } from '../src/core/defaults.js';
+
+// "Worth it?" (#39): the Inoreader badge script is registered at runtime, only
+// while the feature is on and its optional permissions are granted.
+const WORTH_IT_SCRIPT = 'worth-it-inoreader';
+const YOUTUBE_ORIGINS = ['https://www.youtube.com/*', 'https://youtube.com/*'];
+const WORTH_IT_YOUTUBE_SCRIPT = 'worth-it-youtube';
+async function syncWorthItScript() {
+  const { worthItEnabled } = await chrome.storage.sync.get({ worthItEnabled: Defaults.worthItEnabled });
+  const granted = await chrome.permissions.contains({ permissions: ['scripting', 'nativeMessaging'], origins: INOREADER_ORIGINS });
+  if (!chrome.scripting) return; // permission never granted: nothing registered
+  const registered = (await chrome.scripting.getRegisteredContentScripts({ ids: [WORTH_IT_SCRIPT] })).length > 0;
+  if (worthItEnabled && granted && !registered) {
+    await chrome.scripting.registerContentScripts([{
+      id: WORTH_IT_SCRIPT, matches: INOREADER_ORIGINS, js: ['content-scripts/inoreader.js'],
+      runAt: 'document_idle', persistAcrossSessions: true,
+    }]);
+    console.log('[ACB] Worth it? badges on for Inoreader');
+  } else if ((!worthItEnabled || !granted) && registered) {
+    await chrome.scripting.unregisterContentScripts({ ids: [WORTH_IT_SCRIPT] });
+    console.log('[ACB] Worth it? badges off');
+  }
+}
+async function syncWorthItYouTubeScript() {
+  const { worthItYouTubeEnabled } = await chrome.storage.sync.get({ worthItYouTubeEnabled: Defaults.worthItYouTubeEnabled });
+  const granted = await chrome.permissions.contains({ permissions: ['scripting', 'nativeMessaging'], origins: YOUTUBE_ORIGINS });
+  if (!chrome.scripting) return;
+  const registered = (await chrome.scripting.getRegisteredContentScripts({ ids: [WORTH_IT_YOUTUBE_SCRIPT] })).length > 0;
+  if (worthItYouTubeEnabled && granted && !registered) {
+    await chrome.scripting.registerContentScripts([{
+      id: WORTH_IT_YOUTUBE_SCRIPT, matches: YOUTUBE_ORIGINS, js: ['content-scripts/worth-it-youtube.js'],
+      runAt: 'document_idle', persistAcrossSessions: true,
+    }]);
+  } else if ((!worthItYouTubeEnabled || !granted) && registered) {
+    await chrome.scripting.unregisterContentScripts({ ids: [WORTH_IT_YOUTUBE_SCRIPT] });
+  }
+}
+const syncWorthItScripts = () => Promise.all([syncWorthItScript(), syncWorthItYouTubeScript()]);
 
 export default defineBackground(() => {
   // Second Viewer link (#36, #40): YouTube and Netflix <-> the Second Viewer app on this machine.
@@ -25,14 +64,18 @@ export default defineBackground(() => {
   // Usage capture (#27): one shared timer for every platform, every 5 min,
   // plus on install/startup. A claude.ai page load or account switch captures
   // just Claude.
-  chrome.runtime.onInstalled.addListener(() => { scheduleUsageCapture(); captureUsage('installed'); });
-  chrome.runtime.onStartup.addListener(() => { scheduleUsageCapture(); captureUsage('startup'); });
+  chrome.runtime.onInstalled.addListener(() => { scheduleUsageCapture(); captureUsage('installed'); syncWorthItScripts().catch(() => {}); });
+  chrome.runtime.onStartup.addListener(() => { scheduleUsageCapture(); captureUsage('startup'); syncWorthItScripts().catch(() => {}); });
   chrome.alarms.onAlarm.addListener((alarm) => {
     if (alarm.name === USAGE_ALARM) captureUsage('alarm');
   });
   chrome.storage.onChanged.addListener((changes, area) => {
     if (area === 'local' && changes.claudeOrgId) captureUsage('org id changed', { only: 'claude' });
+    if (area === 'sync' && changes.worthItEnabled) syncWorthItScript().catch(e => console.log('[ACB] Worth it?', e.message));
+    if (area === 'sync' && changes.worthItYouTubeEnabled) syncWorthItYouTubeScript().catch(e => console.log('[ACB] Worth it YouTube', e.message));
   });
+  chrome.permissions.onAdded.addListener(() => syncWorthItScripts().catch(() => {}));
+  chrome.permissions.onRemoved.addListener(() => syncWorthItScripts().catch(() => {}));
 
   let listeningTabId = null;
 
@@ -43,6 +86,23 @@ export default defineBackground(() => {
     }
     if (message.action === "captureClaudeUsage") {
       captureUsage('claude.ai opened', { only: 'claude', source: 'page' });
+    }
+    if (message.action === "worthItScores") {
+      // Content scripts can't reach the native host themselves.
+      if (!chrome.runtime.sendNativeMessage) {
+        sendResponse({ error: 'native messaging not granted' });
+        return;
+      }
+      chrome.runtime.sendNativeMessage(NATIVE_HOST, { action: 'scores', ids: message.ids })
+        .then(sendResponse)
+        .catch(e => sendResponse({ error: e.message }));
+      return true; // async response
+    }
+    if (message.action === "worthItScoreNow") {
+      chrome.runtime.sendNativeMessage(NATIVE_HOST, { action: 'score', id: message.id, force: !!message.force })
+        .then(sendResponse)
+        .catch(e => sendResponse({ error: e.message }));
+      return true;
     }
     if (message.action === "getTabId") {
       sendResponse({ tabId: sender.tab.id });

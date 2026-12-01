@@ -21,6 +21,12 @@ export const Defaults = {
     // endpoint every 5 min for the popup's rings, bar and history. Off stops
     // every capture; stored history is kept.
     claudeUsageEnabled: true,
+    // "Worth it?" score badges on Inoreader (#39). Off by default: needs the
+    // Mac companion and optional permissions the toggle asks for.
+    worthItEnabled: false,
+    // On-demand score card on YouTube watch pages. Kept separate so users can
+    // enable it without granting Inoreader access.
+    worthItYouTubeEnabled: false,
 
     // Floating button on chatgpt.com — summarize & continue, or get Claude's
     // second opinion.

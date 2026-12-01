@@ -64,6 +64,52 @@ for (const key of Object.keys(DEFAULTS)) {
   });
 }
 
+// "Worth it?" (#39): turning it on asks for its optional permissions in the
+// same click (the browser only allows that from a user gesture). If refused,
+// the toggle stays off.
+const worthIt = document.getElementById('worthItEnabled');
+const WORTH_IT_PERMS = { permissions: ['nativeMessaging'], origins: ['https://www.inoreader.com/*', 'https://inoreader.com/*'] };
+// Shown on only when it's both turned on and still permitted.
+chrome.storage.sync.get({ worthItEnabled: Defaults.worthItEnabled }, async (r) => {
+  let granted = false;
+  try { granted = await chrome.permissions.contains(WORTH_IT_PERMS); } catch { /* unsupported */ }
+  worthIt.checked = r.worthItEnabled && granted;
+});
+worthIt.addEventListener('change', async () => {
+  // Save first: on macOS the permission prompt can close the popup before
+  // request() resolves. The background registers the badge script once the
+  // setting is on and the permissions arrive (permissions.onAdded).
+  chrome.storage.sync.set({ worthItEnabled: worthIt.checked });
+  if (!worthIt.checked) return;
+  let granted = false;
+  try { granted = await chrome.permissions.request(WORTH_IT_PERMS); } catch { /* unsupported */ }
+  if (!granted) {
+    worthIt.checked = false;
+    chrome.storage.sync.set({ worthItEnabled: false });
+  }
+});
+
+const worthItYouTube = document.getElementById('worthItYouTubeEnabled');
+const WORTH_IT_YOUTUBE_PERMS = {
+  permissions: ['nativeMessaging'],
+  origins: ['https://www.youtube.com/*', 'https://youtube.com/*'],
+};
+chrome.storage.sync.get({ worthItYouTubeEnabled: Defaults.worthItYouTubeEnabled }, async (r) => {
+  let granted = false;
+  try { granted = await chrome.permissions.contains(WORTH_IT_YOUTUBE_PERMS); } catch { /* unsupported */ }
+  worthItYouTube.checked = r.worthItYouTubeEnabled && granted;
+});
+worthItYouTube.addEventListener('change', async () => {
+  chrome.storage.sync.set({ worthItYouTubeEnabled: worthItYouTube.checked });
+  if (!worthItYouTube.checked) return;
+  let granted = false;
+  try { granted = await chrome.permissions.request(WORTH_IT_YOUTUBE_PERMS); } catch { /* unsupported */ }
+  if (!granted) {
+    worthItYouTube.checked = false;
+    chrome.storage.sync.set({ worthItYouTubeEnabled: false });
+  }
+});
+
 const modelSelect = document.getElementById('preferredClaudeModel');
 
 (async () => {
