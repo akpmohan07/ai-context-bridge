@@ -1,0 +1,19 @@
+.gitignore
+  s_50975e093a4daf::t_02b79dbbf5dc24 81
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "44afff8bc29adad19bf439e60793611b9eebd896",
+  "prompts": {},
+  "sessions": {
+    "s_50975e093a4daf": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "8fda6c26-a750-4bff-aedb-06aba810a44d",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Mohankumar Muthusamy <akpmohan07@gmail.com>"
+    }
+  }
+}
