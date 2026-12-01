@@ -1,0 +1,22 @@
+e2e/chatgpt-handoff.spec.ts
+  s_50975e093a4daf::t_2fd57cb2108585 24
+  s_50975e093a4daf::t_9f82522ce90816 1-23,25-27
+e2e/chatgpt.spec.ts
+  s_50975e093a4daf::t_9f82522ce90816 3-5
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "b8160d504eb4c01de0ec1487d7d916fb63ffe232",
+  "prompts": {},
+  "sessions": {
+    "s_50975e093a4daf": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "8fda6c26-a750-4bff-aedb-06aba810a44d",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Mohankumar Muthusamy <akpmohan07@gmail.com>"
+    }
+  }
+}
