@@ -1,6 +1,10 @@
 import { USAGE_ALARM, scheduleUsageCapture, captureUsage } from '../src/usage/scheduler.js';
+import { startSecondViewerLink } from '../src/second-viewer/link.js';
 
 export default defineBackground(() => {
+  // Second Viewer link (#36, #40): YouTube and Netflix <-> the Second Viewer app on this machine.
+  startSecondViewerLink();
+
   // v1.x had one shared `timerEnabled` for Time Awareness; v3 splits it per
   // platform. On update, carry the old value into all three so anyone who
   // turned it off keeps it off. No schema-version framework — one targeted

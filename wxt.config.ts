@@ -8,20 +8,22 @@ export default defineConfig({
     name: 'AI Context Bridge',
     description:
       "One click carries full context into your AI chat, no copy-paste, and adds what it's missing, like a sense of time, and more.",
-    // scripting/activeTab were declared but never used — content scripts are
-    // all statically registered via content_scripts matches (host_permissions
-    // below), never dynamically injected. Confirmed via grep across src/,
-    // entrypoints/, and the compiled build output: zero calls to
-    // chrome.scripting.* anywhere. Unnecessary permissions risk store
-    // rejection (Edge's submission form says so explicitly) and just scare
-    // users at install for no reason.
-    permissions: ['webRequest', 'tabs', 'storage', 'alarms'],
+    // Every permission here has a real call site (audit each release, see the
+    // release-extension skill). 'alarms' = background usage capture (#27).
+    // 'scripting' = Second Viewer link (#36/#40): puts the YouTube and Netflix
+    // scripts into tabs that were already open at install or reload.
+    permissions: ['webRequest', 'tabs', 'storage', 'alarms', 'scripting'],
     host_permissions: [
       'https://claude.ai/*', // background usage capture (#27)
       'https://chatgpt.com/*',
       'https://www.reddit.com/*',
       'https://medium.com/*',
       'https://*.medium.com/*',
+      // Second Viewer link (#36, #40): YouTube and Netflix pages, and the
+      // Second Viewer app's server on this machine.
+      'https://www.youtube.com/*',
+      'https://www.netflix.com/*',
+      'http://127.0.0.1/*',
     ],
     action: {
       default_title: 'AI Context Bridge - Transfer context between AI platforms',

@@ -141,6 +141,13 @@ ai-context-bridge/
 
 Apache 2.0. See <a href="LICENSE" target="_blank">LICENSE</a>.
 
+**Exception:** three Second Viewer files contain code ported from
+[asbplayer](https://github.com/asbplayer/asbplayer) and stay under
+**AGPL-3.0**, as their headers say: `src/second-viewer/youtube-captions.js`,
+`src/second-viewer/netflix-data.js` and `entrypoints/netflix-main.content.js`. Builds that include it (including the store
+builds from v2.1.0) are distributed under AGPL-3.0 as a whole, with full source
+in this repository.
+
 ---
 
 Made with ❤️ for the AI community

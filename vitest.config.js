@@ -25,6 +25,7 @@ module.exports = defineConfig({
         'src/time/time-logic.js',
         'src/usage/claude-usage.js',
         'src/ui/menu-item.js',
+        'src/second-viewer/netflix-data.js',
       ],
       // Merge gate (CI `unit`, #37): the run fails if coverage drops below
       // these floors, set just under today's numbers. Raise them as coverage
