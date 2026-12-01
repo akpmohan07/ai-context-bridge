@@ -4,9 +4,9 @@
 
 <a href="https://opensource.org/licenses/Apache-2.0" target="_blank">![License: Apache 2.0](https://img.shields.io/badge/License-Apache%202.0-blue.svg)</a>
 <a href="https://deepwiki.com/akpmohan07/ai-context-bridge" target="_blank">![Ask DeepWiki](docs/assets/deepwiki-badge.svg)</a>
-<a href="https://chromewebstore.google.com/detail/ai-context-bridge/kjgmboacclalfjgcmooplnpimjalikfo" target="_blank">![Chrome Extension](https://img.shields.io/badge/Chrome_Extension-v2.0.0-green)</a>
-<a href="https://microsoftedge.microsoft.com/addons/detail/jfnfbefcfahohimpnbelabdbohimlmfi" target="_blank">![Edge Add-on](https://img.shields.io/badge/Edge_Add--on-v2.0.0-blue)</a>
-<a href="https://addons.mozilla.org/en-US/firefox/addon/ai-context-bridge/" target="_blank">![Firefox Add-on](https://img.shields.io/badge/Firefox_Add--on-v2.0.0-orange)</a>
+<a href="https://chromewebstore.google.com/detail/ai-context-bridge/kjgmboacclalfjgcmooplnpimjalikfo" target="_blank">![Chrome Extension](https://img.shields.io/badge/Chrome_Extension-v2.1.0-green)</a>
+<a href="https://microsoftedge.microsoft.com/addons/detail/jfnfbefcfahohimpnbelabdbohimlmfi" target="_blank">![Edge Add-on](https://img.shields.io/badge/Edge_Add--on-v2.1.0-blue)</a>
+<a href="https://addons.mozilla.org/en-US/firefox/addon/ai-context-bridge/" target="_blank">![Firefox Add-on](https://img.shields.io/badge/Firefox_Add--on-v2.1.0-orange)</a>
 
 **Roadmap:** [Next Release](https://github.com/users/akpmohan07/projects/5/views/3?sliceBy%5Bvalue%5D=v2.1.0) · [Future Release](https://github.com/users/akpmohan07/projects/5/views/3?sliceBy%5Bvalue%5D=type%3Aidea)
 
@@ -40,6 +40,12 @@ AI Context Bridge is a Chrome extension that bridges content from the web into y
 - **Default Model** (Claude.ai): pick the model handoffs open in
 - **Unused capacity** (Claude.ai): how much of your weekly Claude limit you've
   used vs. will let expire, day by day, with past weeks and an efficiency average
+
+**Video extras:**
+- **Second Viewer link** (YouTube, Netflix): lets the Second Viewer app on your
+  computer follow, pause and seek the video and read its captions
+- **Worth it?** (optional): Watch/Skip scores on YouTube videos in Inoreader and
+  on YouTube watch pages, from a companion program you install yourself
 
 ## Installation
 
@@ -96,6 +102,12 @@ timestamp rather than the gap; it self-heals on the next send. Toggle in the pop
 **Default Model**: pick a model in the popup to use whenever content is handed off to Claude from Reddit, Medium, or ChatGPT.
 
 **Unused capacity**: Claude shows how much of your weekly limit you've used; the popup shows what you're leaving unused before it resets. Two rings show the current 5-hour session and the week, a bar splits the week into used and unused, a column per day shows when the usage happened, and **History** opens a row of week chips (`15 – 22 Nov`, `8 – 15 Nov`, …) for past weeks and how much of each expired. **Efficiency** is the average share of the weekly limit you used over your last 6 finished weeks. Usage is read in the background every 5 minutes, so it covers Claude Code, the desktop app and mobile too, not just claude.ai tabs. A day shows `–` when no reading happened that day (browser closed or logged out); usage from such gaps counts toward the week but isn't put on a day. The **Usage Tracking** toggle under it turns the background reads off.
+
+### Video
+
+**Second Viewer link**: when the Second Viewer app is running on the same computer, it connects over a local WebSocket (`ws://127.0.0.1:8781`) and can read the playing YouTube or Netflix video's title, position, captions or subtitles and a frame, and pause, play or seek it. Nothing happens when the app isn't running.
+
+**Worth it?** (off by default): turn on **Worth it? on Inoreader** or **on YouTube** in the popup. Inoreader shows a Watch/Skip score badge on each scored YouTube video; YouTube watch pages get a **Score this video** button. Scores come from the companion in [`companion/worth-it/`](companion/worth-it/README.md), which you install yourself; the extension reaches it through native messaging.
 
 ## Privacy
 

@@ -24,6 +24,9 @@ Full feature catalog. See [ARCHITECTURE.md](../ARCHITECTURE.md) for architecture
 | Claude: Presence (ambient sound) | N/A | Claude | Feature |
 | Claude: Default Model preference | N/A | Claude | Feature |
 | Claude: Unused capacity (weekly usage, day strip, week history, efficiency) | N/A | Claude | Feature |
+| Second Viewer link: YouTube (state, controls, frame, captions) | YouTube | Second Viewer app | Feature |
+| Second Viewer link: Netflix (state, controls, subtitles) | Netflix | Second Viewer app | Feature |
+| Worth it?: Inoreader badges + YouTube "Score this video" (optional, companion app) | Inoreader / YouTube | N/A | Feature |
 | Popup: feature toggles | Core | N/A | Feature |
 | Core content pipeline (schema/budget/formatter) | Core | N/A | Feature |
 
