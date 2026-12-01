@@ -4,6 +4,11 @@ import { defineConfig } from 'wxt';
 // (matches / run_at live in the entrypoint files). version/name/description
 // come from package.json unless overridden here.
 export default defineConfig({
+  // Firefox's sources zip is built from the working tree: keep local test and
+  // coverage output out of what AMO reviewers get.
+  zip: {
+    excludeSources: ['coverage/**', 'test-results/**', 'playwright-report/**', 'e2e/.auth/**'],
+  },
   hooks: {
     // WXT adds a runtime-registered content script's matches to
     // host_permissions. The "Worth it?" Inoreader script (#39) must stay
