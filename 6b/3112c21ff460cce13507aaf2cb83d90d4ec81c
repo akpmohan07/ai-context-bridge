@@ -1,0 +1,29 @@
+test/status-format.test.js
+  s_50975e093a4daf::t_950176fa4043d5 1-49
+vitest.config.js
+  s_50975e093a4daf::t_60ee6e22535b30 26
+src/second-viewer/link.js
+  s_50975e093a4daf::t_60ee6e22535b30 18-25,83-86,89,99,103,118
+src/status/format.js
+  s_50975e093a4daf::t_950176fa4043d5 1-48
+src/usage/claude-usage-capture.js
+  s_50975e093a4daf::t_60ee6e22535b30 41-43,111
+entrypoints/background.js
+  s_50975e093a4daf::t_60ee6e22535b30 2-4,47-66,72-90,93-95,120-126,132-134,136
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "6b3112c21ff460cce13507aaf2cb83d90d4ec81c",
+  "prompts": {},
+  "sessions": {
+    "s_50975e093a4daf": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "8fda6c26-a750-4bff-aedb-06aba810a44d",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Mohankumar Muthusamy <akpmohan07@gmail.com>"
+    }
+  }
+}
