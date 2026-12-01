@@ -1,26 +1,8 @@
 import { test, expect } from './fixtures';
-import { DESTINATIONS, handoffTo } from './helpers';
 
-// chatgpt.com serves a real, working chat to logged-out visitors, so this spec
-// lets it actually load and verifies the real handoff round-trip:
-// receiveHandoff() types the stashed context into the composer and sends it.
-//
-// Deliberately NOT asserting on the assistant's reply: that depends on
-// chatgpt.com's live generation finishing, and its DOM shifts between streaming
-// and final states — flakiness in chatgpt.com's behavior, not this extension's.
-// What we own is getting the message onto the page and sent.
-const TEST_PREFILL = 'ai-context-bridge e2e canary — please reply with any short answer.';
-
-test('chatgpt.com: receiveHandoff types the stashed context and sends it, no login', async ({
-  context,
-}) => {
-  const page = await context.newPage();
-  await handoffTo(context, page, DESTINATIONS.chatgpt, TEST_PREFILL);
-
-  await expect(page.locator('[data-user-message-copy]').getByText(TEST_PREFILL)).toBeVisible({
-    timeout: 20_000,
-  });
-});
+// The handoff round-trip needs a logged-in ChatGPT now (logged-out visitors
+// get a login wall), so it lives in chatgpt-handoff.spec.ts, connected tier.
+// This file keeps the checks that still work logged out.
 
 test('the floating AI Context Bridge button stays hidden off a /c/ conversation page', async ({
   context,
