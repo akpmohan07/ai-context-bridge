@@ -1,5 +1,7 @@
 import { USAGE_ALARM, scheduleUsageCapture, captureUsage } from '../src/usage/scheduler.js';
-import { startSecondViewerLink } from '../src/second-viewer/link.js';
+import { lastClaudeReading } from '../src/usage/claude-usage-capture.js';
+import { startSecondViewerLink, secondViewerState } from '../src/second-viewer/link.js';
+import { formatStatus } from '../src/status/format.js';
 import { NATIVE_HOST, INOREADER_ORIGINS } from '../src/worth-it/badge.js';
 import { Defaults } from '../src/core/defaults.js';
 
@@ -42,31 +44,58 @@ async function syncWorthItYouTubeScript() {
 }
 const syncWorthItScripts = () => Promise.all([syncWorthItScript(), syncWorthItYouTubeScript()]);
 
-// One line per service-worker start that says what's on, so a tester can see
-// the worker came up and in which state (not just "no errors").
-async function logReady() {
+// Status report: one line per feature saying what it's doing right now.
+// Printed after startup/install, after a Worth it? toggle change, and by
+// acbStatus() in the service-worker console. Wording lives in format.js.
+async function companionPing() {
+  if (!chrome.runtime.sendNativeMessage) return { ok: false, error: 'native messaging not granted' };
+  try {
+    const res = await chrome.runtime.sendNativeMessage(NATIVE_HOST, { action: 'ping' });
+    return res?.ok ? { ok: true } : { ok: false, error: 'unexpected answer' };
+  } catch (e) {
+    return { ok: false, error: e.message };
+  }
+}
+
+async function worthItState(enabled, origins, scriptId, companion) {
+  const granted = await chrome.permissions.contains({ permissions: ['nativeMessaging'], origins });
+  const ids = chrome.scripting ? (await chrome.scripting.getRegisteredContentScripts({ ids: [scriptId] })).map(c => c.id) : [];
+  return { enabled, granted, registered: ids.includes(scriptId), companion: enabled && granted ? await companion() : undefined };
+}
+
+async function statusReport() {
   const s = await chrome.storage.sync.get({
     claudeUsageEnabled: Defaults.claudeUsageEnabled,
     worthItEnabled: Defaults.worthItEnabled,
     worthItYouTubeEnabled: Defaults.worthItYouTubeEnabled,
   });
-  const ids = chrome.scripting
-    ? (await chrome.scripting.getRegisteredContentScripts()).map(c => c.id)
-    : [];
-  const onOff = (on, id) => (on ? (ids.includes(id) ? 'on' : 'on (permission missing)') : 'off');
-  console.log(
-    '[ACB] AI Context Bridge %s ready · usage tracking %s · Second Viewer link looks for the app on YouTube/Netflix pages · Worth it? Inoreader %s · Worth it? YouTube %s',
-    chrome.runtime.getManifest().version,
-    s.claudeUsageEnabled ? 'on (every 5 min)' : 'off',
-    onOff(s.worthItEnabled, WORTH_IT_SCRIPT),
-    onOff(s.worthItYouTubeEnabled, WORTH_IT_YOUTUBE_SCRIPT),
-  );
+  const { claudeUsage = {}, claudeOrgId } = await chrome.storage.local.get(['claudeUsage', 'claudeOrgId']);
+  const account = claudeOrgId ? claudeUsage[claudeOrgId] : Object.values(claudeUsage)[0];
+  let ping;
+  const companion = () => (ping ??= companionPing());
+  return formatStatus({
+    version: chrome.runtime.getManifest().version,
+    now: new Date().toISOString(),
+    usage: {
+      enabled: s.claudeUsageEnabled,
+      noOrg: !account,
+      state: account?.status?.state,
+      error: account?.status?.lastError?.code,
+      lastSuccess: lastClaudeReading?.at ?? account?.status?.lastSuccess,
+      util: lastClaudeReading?.util,
+    },
+    secondViewer: await secondViewerState(),
+    inoreader: await worthItState(s.worthItEnabled, INOREADER_ORIGINS, WORTH_IT_SCRIPT, companion),
+    youtube: await worthItState(s.worthItYouTubeEnabled, ['https://youtube.com/*'], WORTH_IT_YOUTUBE_SCRIPT, companion),
+  });
 }
+
+const printStatus = () => statusReport().then(r => console.log(r)).catch(e => console.warn('[ACB] status report failed:', e.message));
+globalThis.acbStatus = printStatus;
 
 export default defineBackground(() => {
   // Second Viewer link (#36, #40): YouTube and Netflix <-> the Second Viewer app on this machine.
   startSecondViewerLink();
-  logReady().catch(e => console.warn('[ACB] ready check failed:', e.message));
 
   // v1.x had one shared `timerEnabled` for Time Awareness; v3 splits it per
   // platform. On update, carry the old value into all three so anyone who
@@ -88,17 +117,23 @@ export default defineBackground(() => {
   // Usage capture (#27): one shared timer for every platform, every 5 min,
   // plus on install/startup. A claude.ai page load or account switch captures
   // just Claude.
-  chrome.runtime.onInstalled.addListener(() => { scheduleUsageCapture(); captureUsage('installed'); syncWorthItScripts().catch(() => {}); });
-  chrome.runtime.onStartup.addListener(() => { scheduleUsageCapture(); captureUsage('startup'); syncWorthItScripts().catch(() => {}); });
+  // Print the status once startup work has finished, so it reports the result.
+  const start = (trigger) => {
+    scheduleUsageCapture();
+    Promise.all([captureUsage(trigger), syncWorthItScripts().catch(() => {})]).then(printStatus);
+  };
+  chrome.runtime.onInstalled.addListener(() => start('installed'));
+  chrome.runtime.onStartup.addListener(() => start('startup'));
   chrome.alarms.onAlarm.addListener((alarm) => {
     if (alarm.name === USAGE_ALARM) captureUsage('alarm');
   });
   chrome.storage.onChanged.addListener((changes, area) => {
     if (area === 'local' && changes.claudeOrgId) captureUsage('org id changed', { only: 'claude' });
-    if (area === 'sync' && changes.worthItEnabled) syncWorthItScript().catch(e => console.log('[ACB] Worth it?', e.message));
-    if (area === 'sync' && changes.worthItYouTubeEnabled) syncWorthItYouTubeScript().catch(e => console.log('[ACB] Worth it YouTube', e.message));
+    if (area === 'sync' && changes.worthItEnabled) syncWorthItScript().catch(e => console.log('[ACB] Worth it?', e.message)).then(printStatus);
+    if (area === 'sync' && changes.worthItYouTubeEnabled) syncWorthItYouTubeScript().catch(e => console.log('[ACB] Worth it YouTube', e.message)).then(printStatus);
+    if (area === 'sync' && changes.claudeUsageEnabled) printStatus();
   });
-  chrome.permissions.onAdded.addListener(() => syncWorthItScripts().catch(() => {}));
+  chrome.permissions.onAdded.addListener(() => syncWorthItScripts().catch(() => {}).then(printStatus));
   chrome.permissions.onRemoved.addListener(() => syncWorthItScripts().catch(() => {}));
 
   let listeningTabId = null;

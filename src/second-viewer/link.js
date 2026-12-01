@@ -15,6 +15,14 @@ const siteOf = (url) => (/^https:\/\/www\.netflix\.com\//.test(url || '') ? 'net
 
 let ws = null;
 let pinger = null;
+// For the background's status report (acbStatus()).
+let linkState = 'idle'; // idle | connecting | connected | not running
+let lastCommand = null;
+
+export async function secondViewerState() {
+  const tabs = (await chrome.tabs.query(PLAYER_TABS)).length;
+  return { state: linkState, tabs, server: SERVER, lastCommand };
+}
 
 // Content scripts only reach pages loaded after the extension was installed or reloaded.
 // A player tab that was already open has none, so put them in on first contact.
@@ -72,9 +80,13 @@ async function handle(msg) {
   try {
     const result = method === 'list' ? await listTabs() : await sendToTab(params.tabId, method, TIMEOUTS[method] ?? 3000, params);
     reply = { id, result };
-    if (!quiet) console.log('[ACB] Second Viewer: %s on tab %s ok', method, params.tabId);
+    if (!quiet) {
+      lastCommand = `${method} ok`;
+      console.log('[ACB] Second Viewer: %s on tab %s ok', method, params.tabId);
+    }
   } catch (e) {
     reply = { id, error: String(e?.message || e) };
+    lastCommand = `${method} failed`;
     console.warn('[ACB] Second Viewer: %s on tab %s failed: %s', method, params.tabId, reply.error);
   }
   if (ws?.readyState === WebSocket.OPEN) ws.send(JSON.stringify(reply));
@@ -84,9 +96,11 @@ function connect() {
   if (ws && (ws.readyState === WebSocket.OPEN || ws.readyState === WebSocket.CONNECTING)) return;
   const socket = new WebSocket(SERVER);
   ws = socket;
+  linkState = 'connecting';
   let opened = false;
   socket.onopen = () => {
     opened = true;
+    linkState = 'connected';
     console.log('[ACB] Second Viewer: connected to the app at %s', SERVER);
     clearInterval(pinger);
     pinger = setInterval(async () => {
@@ -101,6 +115,7 @@ function connect() {
   socket.onclose = () => {
     if (ws === socket) ws = null;
     clearInterval(pinger);
+    linkState = opened ? 'idle' : 'not running';
     console.log(opened
       ? '[ACB] Second Viewer: disconnected from the app at %s'
       : '[ACB] Second Viewer: app not running (nothing on %s); will look again on the next YouTube/Netflix page load', SERVER);

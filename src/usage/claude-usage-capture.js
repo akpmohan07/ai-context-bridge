@@ -38,6 +38,9 @@ async function resolveOrgId({ rediscover = false } = {}) {
 // source: 'background' (timer, startup) or 'page' (claude.ai opened, popup
 // opened). While logged out, background captures back off (backoffMs); a page
 // source always tries right away — the user may have just logged back in.
+// Last successful reading in this worker's lifetime, for the status report.
+export let lastClaudeReading = null;
+
 export async function captureClaudeUsage(trigger, { source = 'background' } = {}) {
     // The popup's Usage Tracking toggle: off means no request to claude.ai.
     const { claudeUsageEnabled } = await chrome.storage.sync.get({ claudeUsageEnabled: Defaults.claudeUsageEnabled });
@@ -105,6 +108,7 @@ async function captureOrg(orgId, trigger, source, { canRediscover }) {
         },
         [logKey]: appendReading(log, parsed.reading),
     });
+    lastClaudeReading = { util: parsed.reading.util, at: now.toISOString() };
     console.log('[ACB] claude usage (%s): %s%% used', trigger, parsed.reading.util);
 }
 
