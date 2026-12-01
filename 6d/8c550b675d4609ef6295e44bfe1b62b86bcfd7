@@ -1,0 +1,32 @@
+entrypoints/background.js
+  s_50975e093a4daf::t_88fac45285c2f9 37,40,45-65,69,121-126,130
+src/usage/claude-usage-capture.js
+  s_50975e093a4daf::t_88fac45285c2f9 44
+entrypoints/netflix.content.js
+  s_50975e093a4daf::t_04d3ff12484083 3-4,10
+src/second-viewer/link.js
+  s_50975e093a4daf::t_910b0cc61e7f44 105
+  s_50975e093a4daf::t_88fac45285c2f9 71,75,78,87,89-90,104,106
+entrypoints/youtube.content.js
+  s_50975e093a4daf::t_04d3ff12484083 4,10
+entrypoints/inoreader.content.js
+  s_50975e093a4daf::t_04d3ff12484083 10,205,213,215
+entrypoints/worth-it-youtube.content.js
+  s_50975e093a4daf::t_04d3ff12484083 10,145-148,251-253
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "6d8c550b675d4609ef6295e44bfe1b62b86bcfd7",
+  "prompts": {},
+  "sessions": {
+    "s_50975e093a4daf": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "8fda6c26-a750-4bff-aedb-06aba810a44d",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Mohankumar Muthusamy <akpmohan07@gmail.com>"
+    }
+  }
+}
