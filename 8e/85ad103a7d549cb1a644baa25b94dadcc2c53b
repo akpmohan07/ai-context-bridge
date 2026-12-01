@@ -1,0 +1,19 @@
+wxt.config.ts
+  s_50975e093a4daf::t_86bde14d5fa47b 7-11
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "8e85ad103a7d549cb1a644baa25b94dadcc2c53b",
+  "prompts": {},
+  "sessions": {
+    "s_50975e093a4daf": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "8fda6c26-a750-4bff-aedb-06aba810a44d",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Mohankumar Muthusamy <akpmohan07@gmail.com>"
+    }
+  }
+}
