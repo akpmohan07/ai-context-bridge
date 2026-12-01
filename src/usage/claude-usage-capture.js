@@ -41,7 +41,7 @@ async function resolveOrgId({ rediscover = false } = {}) {
 export async function captureClaudeUsage(trigger, { source = 'background' } = {}) {
     // The popup's Usage Tracking toggle: off means no request to claude.ai.
     const { claudeUsageEnabled } = await chrome.storage.sync.get({ claudeUsageEnabled: Defaults.claudeUsageEnabled });
-    if (!claudeUsageEnabled) return;
+    if (!claudeUsageEnabled) return console.log('[ACB] claude usage (%s): skipped, Usage Tracking is off', trigger);
     const orgId = await resolveOrgId();
     if (!orgId) return console.warn('[ACB] claude usage (%s): no org (logged out or never used Claude)', trigger);
     return captureOrg(orgId, trigger, source, { canRediscover: true });

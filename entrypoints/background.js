@@ -34,15 +34,39 @@ async function syncWorthItYouTubeScript() {
       id: WORTH_IT_YOUTUBE_SCRIPT, matches: YOUTUBE_ORIGINS, js: ['content-scripts/worth-it-youtube.js'],
       runAt: 'document_idle', persistAcrossSessions: true,
     }]);
+    console.log('[ACB] Worth it? button on for YouTube');
   } else if ((!worthItYouTubeEnabled || !granted) && registered) {
     await chrome.scripting.unregisterContentScripts({ ids: [WORTH_IT_YOUTUBE_SCRIPT] });
+    console.log('[ACB] Worth it? button off for YouTube');
   }
 }
 const syncWorthItScripts = () => Promise.all([syncWorthItScript(), syncWorthItYouTubeScript()]);
 
+// One line per service-worker start that says what's on, so a tester can see
+// the worker came up and in which state (not just "no errors").
+async function logReady() {
+  const s = await chrome.storage.sync.get({
+    claudeUsageEnabled: Defaults.claudeUsageEnabled,
+    worthItEnabled: Defaults.worthItEnabled,
+    worthItYouTubeEnabled: Defaults.worthItYouTubeEnabled,
+  });
+  const ids = chrome.scripting
+    ? (await chrome.scripting.getRegisteredContentScripts()).map(c => c.id)
+    : [];
+  const onOff = (on, id) => (on ? (ids.includes(id) ? 'on' : 'on (permission missing)') : 'off');
+  console.log(
+    '[ACB] AI Context Bridge %s ready · usage tracking %s · Second Viewer link looks for the app on YouTube/Netflix pages · Worth it? Inoreader %s · Worth it? YouTube %s',
+    chrome.runtime.getManifest().version,
+    s.claudeUsageEnabled ? 'on (every 5 min)' : 'off',
+    onOff(s.worthItEnabled, WORTH_IT_SCRIPT),
+    onOff(s.worthItYouTubeEnabled, WORTH_IT_YOUTUBE_SCRIPT),
+  );
+}
+
 export default defineBackground(() => {
   // Second Viewer link (#36, #40): YouTube and Netflix <-> the Second Viewer app on this machine.
   startSecondViewerLink();
+  logReady().catch(e => console.warn('[ACB] ready check failed:', e.message));
 
   // v1.x had one shared `timerEnabled` for Time Awareness; v3 splits it per
   // platform. On update, carry the old value into all three so anyone who
@@ -94,11 +118,16 @@ export default defineBackground(() => {
         return;
       }
       chrome.runtime.sendNativeMessage(NATIVE_HOST, { action: 'scores', ids: message.ids })
-        .then(sendResponse)
-        .catch(e => sendResponse({ error: e.message }));
+        .then((res) => {
+          const found = Object.keys(res?.scores ?? {}).length;
+          console.log('[ACB] Worth it? companion answered: %d of %d videos have a record', found, message.ids.length);
+          sendResponse(res);
+        })
+        .catch(e => { console.warn('[ACB] Worth it? companion not reachable:', e.message); sendResponse({ error: e.message }); });
       return true; // async response
     }
     if (message.action === "worthItScoreNow") {
+      console.log('[ACB] Worth it? asked the companion to score', message.id);
       chrome.runtime.sendNativeMessage(NATIVE_HOST, { action: 'score', id: message.id, force: !!message.force })
         .then(sendResponse)
         .catch(e => sendResponse({ error: e.message }));

@@ -7,6 +7,7 @@ export default defineContentScript({
   registration: 'runtime',
   runAt: 'document_idle',
   main() {
+    console.log('[ACB] Worth it? YouTube button running');
     const host = document.createElement('span');
     host.style.display = 'none';
     const root = host.attachShadow({ mode: 'open' });
@@ -141,7 +142,10 @@ export default defineContentScript({
         || actions.querySelector('#segmented-like-button')
         || actions.firstElementChild;
       if (!like) return;
-      if (host.parentElement !== like.parentElement) like.after(host);
+      if (host.parentElement !== like.parentElement) {
+        like.after(host);
+        console.log('[ACB] Worth it? YouTube: button shown for %s', currentId);
+      }
       host.style.display = 'inline-flex';
       if (panelOpen) positionPanel();
     }
@@ -244,6 +248,9 @@ export default defineContentScript({
         if (token !== requestId || id !== currentId) return;
         if (res?.error) throw new Error(res.error);
         currentRecord = res?.scores?.[id] ?? null;
+        console.log('[ACB] Worth it? YouTube: %s %s', id, currentRecord?.score != null
+          ? `scored ${currentRecord.score}/100`
+          : currentRecord?.skipped ? `skipped (${currentRecord.skipped})` : 'not scored yet');
         if (pending && currentRecord && (currentRecord.score != null || currentRecord.error || currentRecord.skipped) && currentRecord.scoredAt !== previousScoredAt) {
           pending = false;
           timedOut = false;

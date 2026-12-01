@@ -68,11 +68,14 @@ async function handle(msg) {
   const { id, method, params = {} } = msg;
   if (id === undefined) return;
   let reply;
+  const quiet = method === 'list' || method === 'status'; // polled often; log the rest
   try {
     const result = method === 'list' ? await listTabs() : await sendToTab(params.tabId, method, TIMEOUTS[method] ?? 3000, params);
     reply = { id, result };
+    if (!quiet) console.log('[ACB] Second Viewer: %s on tab %s ok', method, params.tabId);
   } catch (e) {
     reply = { id, error: String(e?.message || e) };
+    console.warn('[ACB] Second Viewer: %s on tab %s failed: %s', method, params.tabId, reply.error);
   }
   if (ws?.readyState === WebSocket.OPEN) ws.send(JSON.stringify(reply));
 }
@@ -81,7 +84,10 @@ function connect() {
   if (ws && (ws.readyState === WebSocket.OPEN || ws.readyState === WebSocket.CONNECTING)) return;
   const socket = new WebSocket(SERVER);
   ws = socket;
+  let opened = false;
   socket.onopen = () => {
+    opened = true;
+    console.log('[ACB] Second Viewer: connected to the app at %s', SERVER);
     clearInterval(pinger);
     pinger = setInterval(async () => {
       if ((await chrome.tabs.query(PLAYER_TABS)).length === 0) {
@@ -95,6 +101,9 @@ function connect() {
   socket.onclose = () => {
     if (ws === socket) ws = null;
     clearInterval(pinger);
+    console.log(opened
+      ? '[ACB] Second Viewer: disconnected from the app at %s'
+      : '[ACB] Second Viewer: app not running (nothing on %s); will look again on the next YouTube/Netflix page load', SERVER);
   };
   socket.onerror = () => {}; // server not running; the next hello from a player tab retries
 }

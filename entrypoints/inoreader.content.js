@@ -7,6 +7,7 @@ export default defineContentScript({
   registration: 'runtime',
   runAt: 'document_idle',
   main() {
+    console.log('[ACB] Worth it? Inoreader badges running');
     const views = new Map();
     const asked = new Map();
     const RETRY_MS = 5 * 60 * 1000;
@@ -201,6 +202,7 @@ export default defineContentScript({
     }
 
     function draw() {
+      let drawn = 0;
       for (const { el, id, inline } of targets()) {
         const entry = views.get(id);
         if (!entry) continue;
@@ -208,7 +210,9 @@ export default defineContentScript({
         const parent = slot.parentElement;
         if (!parent || parent.querySelector(`:scope > .acb-wi-widget[data-id="${id}"]`)) continue;
         slot.after(makeWidget(id, entry));
+        drawn++;
       }
+      if (drawn) console.log('[ACB] Worth it? Inoreader: %d badge(s) shown', drawn);
     }
 
     async function refresh() {
