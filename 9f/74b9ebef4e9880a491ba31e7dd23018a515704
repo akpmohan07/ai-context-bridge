@@ -1,0 +1,23 @@
+e2e/chatgpt.spec.ts
+  s_fd3983c2e9045d::t_06152f1dfd14d0 1-3
+e2e/fixtures.ts
+  s_fd3983c2e9045d::t_b5a7eae07c8e3b 8-16,29-32
+e2e/medium.spec.ts
+  s_fd3983c2e9045d::t_e1294defa3938b 2,5-6
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "9f74b9ebef4e9880a491ba31e7dd23018a515704",
+  "prompts": {},
+  "sessions": {
+    "s_fd3983c2e9045d": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "3b2c4592-0b77-4864-9db0-42af3645d01d",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "Mohankumar Muthusamy <akpmohan07@gmail.com>"
+    }
+  }
+}
