@@ -9,6 +9,26 @@ const OTHER = { id: 'jNQXAC9IVRw' }; // Me at the zoo
 
 const button = (page: Page) => page.locator('.acb-open-in-ai');
 
+// YouTube can serve CI something different from a home connection, so keep what
+// a failing run saw. Both land in the playwright-report artifact.
+test.afterEach(async ({ context }, testInfo) => {
+  if (testInfo.status === testInfo.expectedStatus) return;
+  for (const page of context.pages().filter((p) => p.url().includes('youtube.com'))) {
+    await testInfo.attach('youtube-page', { body: await page.screenshot(), contentType: 'image/png' });
+    const state = await page.evaluate(() => ({
+      url: location.href,
+      title: document.title,
+      metadata: document.querySelectorAll('ytd-watch-metadata').length,
+      buttonRows: [...document.querySelectorAll('#top-level-buttons-computed')].map((row) => ({
+        inMetadata: !!row.closest('ytd-watch-metadata'),
+        children: [...row.children].map((child) => child.tagName.toLowerCase()),
+      })),
+      playerMessage: document.querySelector('yt-playability-error-supported-renderers, .ytp-error')?.textContent?.trim().slice(0, 300) ?? null,
+    }));
+    await testInfo.attach('youtube-state', { body: JSON.stringify(state, null, 2), contentType: 'application/json' });
+  }
+});
+
 async function openVideo(context: BrowserContext, id: string): Promise<Page> {
   const page = await context.newPage();
   await page.goto(`https://www.youtube.com/watch?v=${id}`, { waitUntil: 'domcontentloaded' });
