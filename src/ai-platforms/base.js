@@ -12,6 +12,12 @@
 const HANDOFF_PREFIX = 'handoff:';
 const HANDOFF_TTL_MS = 60_000; // a real handoff is consumed in ~1s; older = orphaned
 
+// Background only: open a tab next to the one the user was on.
+export function openTabBeside(url, tab) {
+    // A tab id is -1 for windows that can't hold tabs (e.g. an app window).
+    return chrome.tabs.create(tab?.id >= 0 ? { url, openerTabId: tab.id, index: tab.index + 1 } : { url });
+}
+
 export class AIPlatform {
     constructor(config) {
         if (new.target === AIPlatform) {
@@ -45,6 +51,14 @@ export class AIPlatform {
         await chrome.storage.local.set({
             [HANDOFF_PREFIX + id]: { text, ts: Date.now() },
         });
+    }
+
+    // Same handoff from the background worker, which has no window: no gesture
+    // to outrun either, so the text is stored before the tab opens.
+    async openFromBackground(text, fromTab) {
+        const id = crypto.randomUUID();
+        await chrome.storage.local.set({ [HANDOFF_PREFIX + id]: { text, ts: Date.now() } });
+        await openTabBeside(`${await this.newChatUrl()}#acb=${id}`, fromTab);
     }
 
     // Runs on arrival in the destination tab.

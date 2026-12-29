@@ -5,7 +5,8 @@ AI Context Bridge is built around one principle: everything happens locally in y
 ## What the extension reads, and when
 
 - The content of the current page (a Reddit thread, a Medium article, a YouTube video's details, transcript and comments, or a ChatGPT conversation), **only when you click a button the extension has added to that page**. It never reads page content automatically or in the background.
-- The currently active tab's URL, only to decide which supported site you're on and to order the settings popup so the platform you're using appears first.
+- Text you've selected on any page, **only when you right-click it and pick an AI or Copy for AI** from the extension's menu. The page's title and address (without its query string) go with it, so the AI knows where the text came from.
+- The currently active tab's URL, only to decide which supported site you're on and to order the settings popup so the platform you're using appears first and its setting is highlighted.
 - The completion of one specific ChatGPT network request (`https://chatgpt.com/backend-api/f/conversation`), for the Summarize and Continue / Get Claude's Opinion features. Only the request's completion is observed, never its contents.
 - Your Claude usage numbers, for the unused-capacity view in the popup. Every 5 minutes, and when you open claude.ai or the popup, the extension asks claude.ai for the same usage percentages its own Settings → Usage page shows (`https://claude.ai/api/organizations/{id}/usage`), using your existing claude.ai login in this browser. It reads only the weekly and 5-hour session usage percentages and when each resets, never your chats, files or account details. Only the latest session percentage is kept; it has no history. Turn off **Usage Tracking** in the popup to stop these reads; numbers already stored stay on the device.
 
@@ -23,7 +24,7 @@ Page content is used for exactly one purpose: handing it off to an AI chat you c
 
 - Operate a server, collect analytics, or use any tracking or telemetry.
 - Collect, transmit, or sell personal information, browsing history, keystrokes, or account credentials.
-- Access any site beyond the ones it's built for (Reddit, Medium, ChatGPT, Claude.ai, Gemini, YouTube, Netflix, the Second Viewer app on your own computer, and Inoreader only if you turn on its Worth it? toggle). No broad host permission is requested.
+- Access any site beyond the ones it's built for (Reddit, Medium, ChatGPT, Claude.ai, Gemini, YouTube, Netflix, the Second Viewer app on your own computer, and Inoreader only if you turn on its Worth it? toggle). The one exception is right-clicking selected text: your browser then gives the extension access to that one page, only because you clicked. No broad host permission is requested.
 - Share data with any third party, for any purpose.
 
 ## Source code

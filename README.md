@@ -32,6 +32,7 @@ AI Context Bridge is a Chrome extension that bridges content from the web into y
 - Reddit thread → Claude, ChatGPT, Gemini, or clipboard
 - Medium article → Claude, ChatGPT, Gemini, or clipboard
 - YouTube video (with transcript) → Claude, ChatGPT, Gemini, or clipboard
+- Selected text on any page (right-click) → Claude, ChatGPT, Gemini, or clipboard
 - ChatGPT conversation → Claude (summarize & continue, or get a second opinion)
 
 **On-platform extras:**
@@ -83,6 +84,9 @@ Same dropdown appears on any Medium article, with the same four destinations.
 **YouTube**
 **Open in AI** sits next to Like on any video page. It sends the video's details, transcript (up to about 3 hours), and its top and latest comments.
 
+**Any page**
+Select text, right-click and choose **Open selection in AI**, then Claude, ChatGPT, Gemini or Copy for AI. The page's title and address go with it.
+
 ### ChatGPT
 
 A floating **Assistant Button** appears on ChatGPT conversations (toggle in the popup):
@@ -115,7 +119,7 @@ timestamp rather than the gap; it self-heals on the next send. Toggle in the pop
 
 ## Privacy
 
-All processing is local. The extension reads page content only when you click a button. To show your unused Claude capacity, it also checks your Claude usage in the background: it reads the same usage numbers as claude.ai's own settings page, using your existing login. It never reads your chats, and stores only usage percentages and times on your device. No data is sent to any other server. No tracking.
+All processing is local. The extension reads page content only when you click a button or its right-click menu. To show your unused Claude capacity, it also checks your Claude usage in the background: it reads the same usage numbers as claude.ai's own settings page, using your existing login. It never reads your chats, and stores only usage percentages and times on your device. No data is sent to any other server. No tracking.
 
 ## Architecture
 

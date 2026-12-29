@@ -6,6 +6,11 @@ All notable changes to this project are documented here. Format follows [Keep a 
 
 ### Added
 - **YouTube → Open in AI** ([#44](https://github.com/akpmohan07/ai-context-bridge/issues/44)): a button next to Like on video pages sends the title, description, timestamped transcript, and top and latest comments to Claude, ChatGPT, Gemini or the clipboard. A **YouTube** toggle in the popup turns it off.
+- **Right-click selected text → AI** on any page ([#23](https://github.com/akpmohan07/ai-context-bridge/issues/23)): **Open selection in AI** sends it to Claude, ChatGPT or Gemini, or copies it, with the page's title and address. New permissions, neither of which shows an install warning: `contextMenus` and `activeTab` (access to a page only when you use the menu on it).
+- The popup highlights the setting for the page you're on ([#42](https://github.com/akpmohan07/ai-context-bridge/issues/42)).
+
+### Fixed
+- Usage: after a mid-week limit reset, past days keep what was used on them, and finished weeks and efficiency count usage from before the reset ([#43](https://github.com/akpmohan07/ai-context-bridge/issues/43)).
 
 ## [2.1.0] - 2026-12-01
 
