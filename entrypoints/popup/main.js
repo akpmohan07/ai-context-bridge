@@ -284,18 +284,22 @@ async function renderClaudeUsage({ animate }) {
   let used = 0;
   if (untracked > 0) {
     for (const d of days) if (d.slot.untracked) d.mark.style.opacity = '1';
-    await tween(UNTRACKED_MS, k => drawBar(100, untracked * k), stop);
-    used = untracked;
+    used = Math.min(untracked, view.used);
+    await tween(UNTRACKED_MS, k => drawBar(100, used * k), stop);
   }
 
   // Then each tracked day: its column and its share of the bar grow together.
+  // After a mid-week reset the days add up to more than the bar shows, so
+  // their shares shrink to land on it.
+  const tracked = days.reduce((sum, d) => sum + (d.slot.used ?? 0), 0);
+  const share = tracked > 0 ? Math.min(1, Math.max(0, view.used - used) / tracked) : 1;
   for (const d of days) {
     if (skipped) return;
     if (d.slot.untracked || d.slot.when === 'future') continue;
     if (!(d.slot.used > 0)) { drawDay(d, 1); await sleep(EMPTY_DAY_MS); continue; }
     const from = used;
-    await tween(DAY_MS, k => { drawDay(d, k); drawBar(100, from + d.slot.used * k); }, stop);
-    used += d.slot.used;
+    await tween(DAY_MS, k => { drawDay(d, k); drawBar(100, from + d.slot.used * share * k); }, stop);
+    used += d.slot.used * share;
   }
   if (!skipped) finish();
 }

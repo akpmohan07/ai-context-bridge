@@ -20,7 +20,7 @@ const stored = {
   claudeOrgId: ORG,
   claudeUsage: {
     [ORG]: {
-      schemaVersion: 2,
+      schemaVersion: 3,
       status: { state: 'ok', lastSuccess: NOW.toISOString() },
       session: { util: 61, resetsAt: '2026-11-22T16:51:00.000Z', asOf: NOW.toISOString() },
       weeks: {

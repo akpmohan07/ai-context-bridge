@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 import {
   parseUsage, classifyFailure, selectOrgId, backoffMs, readingsKey, appendReading, localDayKey, applyReading,
   splitByDay, rebuildWeeks, currentWeek, summarize, formatTimeLeft, usageView, weekStrip, formatShortDate,
-  formatResetAt, formatWeekRange, efficiency, sessionView,
+  formatResetAt, formatWeekRange, efficiency, sessionView, weekTotal,
 } from '../src/usage/claude-usage.js';
 
 const HOUR = 60 * 60 * 1000;
@@ -195,6 +195,25 @@ describe('applyReading', () => {
     const s = fold(reading(38, at(30, 7, 55)), reading(40, at(30, 8)), reading(5, at(30, 8, 5)), reading(8, at(30, 8, 10)));
     expect(week(s).days).toEqual({ '2026-09-30': 5 });
     expect(week(s).used).toBe(8);
+    expect(week(s).resets).toEqual([{ at: at(30, 8, 5), before: 40 }]);
+    expect(weekTotal(week(s))).toBe(48);
+  });
+
+  it('a reset across midnight keeps the first day and counts the next from 0', () => {
+    const s = fold(reading(50, at(30, 23, 40)), reading(58, at(30, 23, 50)), reading(0, at(1, 0, 5, 10)), reading(4, at(1, 0, 10, 10)));
+    expect(week(s).days).toEqual({ '2026-09-30': 8, '2026-10-01': 4 });
+    expect(week(s).resets).toEqual([{ at: at(1, 0, 5, 10), before: 58 }]);
+  });
+
+  it('a small dip is a correction, not a reset', () => {
+    const s = fold(reading(58, at(30, 8)), reading(57, at(30, 8, 5)), reading(58, at(30, 8, 10)));
+    expect(week(s).resets).toBeUndefined();
+  });
+
+  it('a second reset in the same week adds to the first; the total stops at 100', () => {
+    const s = fold(reading(58, at(30, 8)), reading(0, at(30, 8, 5)), reading(40, at(30, 8, 10)), reading(0, at(30, 8, 15)), reading(9, at(30, 8, 20)));
+    expect(week(s).resets.map(r => r.before)).toEqual([58, 40]);
+    expect(weekTotal(week(s))).toBe(100);
   });
 
   it('a new week right after the reset counts up from 0; the old week freezes', () => {
@@ -258,6 +277,14 @@ describe('rebuildWeeks', () => {
     const old = { [WEEK1]: { weekReset: RESET1, used: 40, firstReadingAt: at(30, 8), lastReadingAt: at(1, 12, 0, 10), days: { '2026-10-01': 7, '2026-09-30': 3 } } };
     const logs = { [WEEK1]: readings.map(r => [sec(r.asOf), r.util]) };
     expect(rebuildWeeks(old, logs)).toEqual(live);
+  });
+
+  it('finds a mid-week reset in the log', () => {
+    const readings = [reading(50, at(30, 8)), reading(58, at(30, 8, 5)), reading(0, at(30, 8, 10)), reading(9, at(30, 8, 15))];
+    const live = readings.reduce((s, r) => applyReading(s, r), {}).weeks;
+    const { resets, ...schema2 } = live[WEEK1];
+    expect(resets).toEqual([{ at: at(30, 8, 10), before: 58 }]);
+    expect(rebuildWeeks({ [WEEK1]: schema2 }, { [WEEK1]: readings.map(r => [sec(r.asOf), r.util]) })).toEqual(live);
   });
 
   it('a week without a log keeps its numbers; first-to-last days count as watched', () => {
@@ -328,10 +355,13 @@ describe('weekStrip', () => {
     expect(weekStrip(week, wed).slots[0].used).toBe(3);
   });
 
-  it('after a mid-week limit reset, days scale down to the new total', () => {
-    const { slots, untracked } = weekStrip(wk({ used: 10, days: { '2026-09-27': 15, '2026-09-28': 5, '2026-09-30': 0 } }), wed);
-    expect(slots.slice(0, 2).map(s => s.used)).toEqual([7.5, 2.5]);
-    expect(untracked).toBe(0);
+  it('after a mid-week limit reset, past days keep what was used on them (#43)', () => {
+    const { slots, untracked } = weekStrip(wk({
+      used: 9, resets: [{ at: wed.toISOString(), before: 58 }],
+      days: { '2026-09-27': 0, '2026-09-28': 20, '2026-09-29': 19, '2026-09-30': 21 },
+    }), wed);
+    expect(slots.slice(0, 4).map(s => s.used)).toEqual([0, 20, 19, 21]);
+    expect(untracked).toBe(7);
   });
 
   it('a finished week is all past', () => {
@@ -356,6 +386,10 @@ describe('efficiency', () => {
     const weeks = { a: w(4, 40), b: w(11, 20), c: w(18, 100), d: w(25, 60), cur: w(32, 5) };
     expect(efficiency(weeks, now)).toEqual({ pct: 55, weeks: 4 });
     expect(efficiency(weeks, now, 2)).toEqual({ pct: 80, weeks: 2 });
+  });
+
+  it('counts what was used before a mid-week reset', () => {
+    expect(efficiency({ a: { ...w(25, 9), resets: [{ before: 58 }] } }, now)).toEqual({ pct: 67, weeks: 1 });
   });
 
   it('caps overage at 100 and is null before any week finishes', () => {

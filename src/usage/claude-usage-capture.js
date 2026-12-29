@@ -8,8 +8,9 @@ import { Defaults } from '../core/defaults.js';
 import { parseUsage, classifyFailure, applyReading, rebuildWeeks, selectOrgId, backoffMs, readingsKey, appendReading } from './claude-usage.js';
 
 // 2: days carry a 0 entry when watched, and only usage between close-together
-// captures lands on a day. Older data is rebuilt from the raw reading log.
-const SCHEMA_VERSION = 2;
+// captures lands on a day. 3: mid-week limit resets are recorded (#43). Older
+// data is rebuilt from the raw reading log.
+const SCHEMA_VERSION = 3;
 const API = 'https://claude.ai/api';
 // A claude.ai page load or popup open also triggers a capture; don't hammer
 // the API when several open at once.
@@ -112,7 +113,7 @@ async function captureOrg(orgId, trigger, source, { canRediscover }) {
     console.log('[ACB] claude usage (%s): %s%% used', trigger, parsed.reading.util);
 }
 
-// Schema 1 → 2: recompute every week from its raw reading log.
+// Older schema: recompute every week from its raw reading log.
 async function upgrade(orgId, account) {
     const keys = Object.keys(account.weeks ?? {}).map(weekStart => readingsKey(orgId, weekStart));
     const stored = keys.length ? await chrome.storage.local.get(keys) : {};

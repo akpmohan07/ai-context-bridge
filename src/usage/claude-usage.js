@@ -8,11 +8,14 @@
 //     schemaVersion, status,
 //     session: { util, resetsAt, asOf } | null,   (latest 5-hour window only)
 //     weeks:{ [weekStart]: { weekReset, used, lastReadingAt,
-//                             days: { [YYYY-MM-DD]: used } } },
+//                             days: { [YYYY-MM-DD]: used },
+//                             resets?: [{ at, before }] } },
 // A day has an entry once any capture happened on it (0 = watched, no usage);
 // a past day with no entry wasn't watched (browser closed, logged out…).
 //   }
 // One record per Claude account (org), so an account switch never mixes data.
+// `resets` lists limit resets that came before the week ended (#43): when it
+// was seen, and the weekly % it wiped. Absent for a normal week.
 // A week's `used` is the API's weekly total as-is; its `days` are derived from
 // how much that total grew between captures, so data flows week → days, never
 // back. Days live inside their week because a reset lands mid-day: the two
@@ -132,6 +135,10 @@ export function localDayKey(date) {
 // in the week's total, on no day.
 const MAX_GAP_MS = 45 * 60 * 1000;
 
+// Claude can reset the weekly limit mid-week: same window, but the % starts
+// again from 0. A drop this small is a correction to the number, not a reset.
+const RESET_MIN_DROP = 2;
+
 // Latest reading across all of an account's weeks, as ms (null: none yet).
 function lastReadingTime(weeks) {
     let last = null;
@@ -188,10 +195,27 @@ export function applyReading({ weeks = {} }, reading) {
     const today = localDayKey(asOf);
     if (!(today in days)) days[today] = 0;
 
-    return { weeks: { ...weeks, [weekStart]: { weekReset, used: util, lastReadingAt: asOf, days } } };
+    const resets = [...(prev?.resets ?? [])];
+    if (prev && prev.used - util > RESET_MIN_DROP) resets.push({ at: asOf, before: prev.used });
+
+    const week = { weekReset, used: util, lastReadingAt: asOf, days };
+    if (resets.length) week.resets = resets;
+    return { weeks: { ...weeks, [weekStart]: week } };
 }
 
-// Schema 1 → 2: rebuild the weeks from the raw reading log with the rules
+const wipedByResets = (week) => (week.resets ?? []).reduce((sum, reset) => sum + reset.before, 0);
+
+// Everything used in a week, as a % of one weekly limit: the API's total plus
+// what mid-week resets wiped, capped at 100. The rule (#43): the week in
+// progress shows Claude's own number (what's left now); finished weeks and
+// efficiency use this one, because extra capacity from a reset shouldn't make
+// a busy week look under-used.
+export function weekTotal(week) {
+    const wiped = wipedByResets(week);
+    return Math.min(100, round2(week.used + wiped));
+}
+
+// Schema upgrade: rebuild the weeks from the raw reading log with the rules
 // above. `logs` is { [weekStart]: [[unixSeconds, util], …] }. A week with no
 // log (captured before the log existed) keeps its numbers; its days from the
 // first capture to the last count as watched, which is what schema 1 meant.
@@ -287,9 +311,8 @@ export function formatShortDate(date) {
 //   { label, key, used, when: 'past'|'today'|'future', untracked }
 // `used` is the day's % of the weekly limit (0 = watched, no usage). A past
 // day nobody watched is `untracked` (used: null). Also returns `untracked`,
-// the weekly % that has no day. A mid-week limit reset lowers the week's total
-// but not the days already counted, so then the days are scaled down to add
-// up to it.
+// the weekly % that has no day. After a mid-week limit reset the days keep
+// what was used on them, so they can add up to more than the week's current %.
 export function weekStrip(week, now) {
     const start = Date.parse(week.weekStart);
     const todayKey = localDayKey(now);
@@ -306,12 +329,12 @@ export function weekStrip(week, now) {
     }
 
     const tracked = Object.values(days).reduce((sum, used) => sum + used, 0);
-    const scale = tracked > week.used && tracked > 0 ? week.used / tracked : 1;
-    const untracked = Math.max(0, round2(week.used - tracked));
+    const wiped = wipedByResets(week);
+    const untracked = Math.max(0, round2(week.used + wiped - tracked));
     for (const slot of slots) {
         slot.when = slot.key < todayKey ? 'past' : slot.key === todayKey ? 'today' : 'future';
         slot.untracked = slot.when !== 'future' && !slot.watched;
-        slot.used = slot.untracked ? null : round2(slot.used * scale);
+        slot.used = slot.untracked ? null : round2(slot.used);
         delete slot.watched;
     }
     return { slots, untracked };
@@ -327,7 +350,7 @@ export function formatWeekRange(weekStart, weekReset) {
 }
 
 // Efficiency: how much of the paid weekly capacity actually got used, as the
-// average of the last `n` finished weeks' totals. null until a week finishes.
+// average of the last `n` finished weeks' totals (weekTotal). null until a week finishes.
 export const EFFICIENCY_WEEKS = 6;
 export function efficiency(weeks, now, n = EFFICIENCY_WEEKS) {
     const finished = Object.values(weeks ?? {})
@@ -335,7 +358,7 @@ export function efficiency(weeks, now, n = EFFICIENCY_WEEKS) {
         .sort((a, b) => Date.parse(b.weekReset) - Date.parse(a.weekReset))
         .slice(0, n);
     if (!finished.length) return null;
-    const pct = finished.reduce((sum, w) => sum + Math.min(100, w.used), 0) / finished.length;
+    const pct = finished.reduce((sum, w) => sum + weekTotal(w), 0) / finished.length;
     return { pct: Math.round(pct), weeks: finished.length };
 }
 
@@ -392,7 +415,7 @@ export function usageView(orgId, account, now, formatAgo, selected = null) {
 
     const pick = selected && selected !== current.weekStart && account.weeks[selected];
     const week = pick ? { weekStart: selected, ...pick } : current;
-    const used = Math.min(100, week.used);
+    const used = pick ? weekTotal(week) : Math.min(100, week.used);
 
     return {
         weekStart: week.weekStart,
@@ -407,7 +430,7 @@ export function usageView(orgId, account, now, formatAgo, selected = null) {
             .map(([weekStart, w]) => ({
                 weekStart,
                 label: formatWeekRange(weekStart, w.weekReset),
-                used: Math.min(100, w.used),
+                used: weekStart === current.weekStart ? Math.min(100, w.used) : weekTotal(w),
                 current: weekStart === current.weekStart,
             })),
         efficiency: efficiencyLine(account.weeks, current, now),
