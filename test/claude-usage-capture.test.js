@@ -69,7 +69,7 @@ describe('captureClaudeUsage', () => {
     await captureClaudeUsage('alarm');
 
     expect(account()).toMatchObject({
-      schemaVersion: 2,
+      schemaVersion: 3,
       status: { state: 'ok', fails: 0, lastSuccess: NOW.toISOString(), lastError: null },
       weeks: { [WEEK]: { weekReset: RESET, used: 36, lastReadingAt: NOW.toISOString() } },
       session: { util: 60, resetsAt: RESET, asOf: NOW.toISOString() },
@@ -126,7 +126,7 @@ describe('captureClaudeUsage', () => {
     await captureClaudeUsage('installed');
 
     const week = account().weeks[WEEK];
-    expect(account().schemaVersion).toBe(2);
+    expect(account().schemaVersion).toBe(3);
     expect(week.used).toBe(36);
     // 14:30→14:40 adds 10, 14:40→15:00 adds 6; the first reading has no
     // previous one, so its 20 stays untracked.
