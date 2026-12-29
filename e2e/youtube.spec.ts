@@ -71,6 +71,17 @@ test('YouTube: copies details and transcript, and follows an in-page navigation'
   // Not the tab title: on CI YouTube can leave that as a bare "YouTube".
   await expect(page.locator(`ytd-watch-flexy[video-id="${OTHER.id}"]`)).toBeAttached({ timeout: 15_000 });
   expect(await page.evaluate(() => (window as any).__sameDocument)).toBe(true);
+  // YouTube often blocks GitHub's servers on the second video ("Sign in to
+  // confirm you're not a bot"). That page has no Like row, so there's nowhere
+  // for the button to go: stop here, with what was checked so far still counting.
+  const blocked = page.locator('ytd-watch-flexy').getByText(/confirm you.re not a bot/i).first();
+  let state = '';
+  await expect.poll(async () => (state = (await blocked.isVisible()) ? 'blocked' : /Me at the zoo/.test(await page.title()) ? 'loaded' : ''), { timeout: 20_000 }).not.toBe('');
+  if (state === 'blocked' && process.env.CI) {
+    test.info().annotations.push({ type: 'partial', description: 'YouTube bot check: second video not tested' });
+    console.log('YouTube bot check: second video not tested');
+    return;
+  }
   await expect(button(page)).toHaveCount(1);
   const second = await copied(context, page);
   expect(second).toContain(`watch?v=${OTHER.id}`);
