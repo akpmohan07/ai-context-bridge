@@ -28,6 +28,7 @@ module.exports = defineConfig({
         'src/status/format.js',
         'src/usage/claude-usage.js',
         'src/ui/menu-item.js',
+        'src/ui/page-control.js',
         'src/second-viewer/netflix-data.js',
         'src/worth-it/score.js',
         'src/worth-it/feeds.js',

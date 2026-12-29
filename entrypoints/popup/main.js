@@ -2,6 +2,7 @@ import { Defaults } from '../../src/core/defaults.js';
 import { Theme } from '../../src/ui/theme.js';
 import { usageView } from '../../src/usage/claude-usage.js';
 import { formatElapsed } from '../../src/time/time-logic.js';
+import { pageControl } from '../../src/ui/page-control.js';
 
 document.getElementById('version').textContent = 'v' + chrome.runtime.getManifest().version;
 
@@ -23,23 +24,34 @@ document.querySelectorAll('.section').forEach(el => {
     if (color) el.style.setProperty('--accent', color); // "Sources" keeps the muted grey
 });
 
-// Put the section for the tab you're on first (chatgpt.com → ChatGPT on top).
-// Sources otherwise stays last.
+// Put the section for the tab you're on first (chatgpt.com → ChatGPT on top;
+// Sources otherwise stays last), then point out that page's own setting (#42).
+let usageLaidOut; // the usage block has its height, so rows below won't move
+const usageReady = new Promise(resolve => { usageLaidOut = resolve; });
 (async () => {
     const body = document.querySelector('.body');
     const order = ['claude', 'chatgpt', 'gemini', 'sources'];
+    let page = { section: null, control: null };
     try {
         const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
-        const host = tab?.url ? new URL(tab.url).hostname : '';
-        const top = host.endsWith('claude.ai') ? 'claude'
-                  : host.endsWith('chatgpt.com') ? 'chatgpt'
-                  : host.endsWith('gemini.google.com') ? 'gemini'
-                  : (host.endsWith('reddit.com') || host.endsWith('medium.com') || host.endsWith('youtube.com')) ? 'sources'
-                  : null;
-        if (top) order.unshift(...order.splice(order.indexOf(top), 1));
-    } catch { /* no tabs permission / no active tab — default order */ }
+        page = pageControl(tab?.url);
+    } catch { /* no active tab — default order */ }
+    if (page.section) order.unshift(...order.splice(order.indexOf(page.section), 1));
     for (const s of order) body.appendChild(body.querySelector(`[data-section="${s}"]`));
+    if (!page.control) return;
+    await usageReady;
+    // The browser is still growing the popup window to fit its content.
+    await new Promise(resolve => setTimeout(resolve, 150));
+    highlightControl(document.getElementById(page.control).closest('.setting-row'));
 })();
+
+// Only looks: the setting itself is never changed here.
+function highlightControl(row) {
+    const { top, bottom } = row.getBoundingClientRect();
+    if (top < 0 || bottom > window.innerHeight) row.scrollIntoView({ block: 'start' });
+    row.classList.add('highlight');
+    row.addEventListener('animationend', () => row.classList.remove('highlight'), { once: true });
+}
 
 // Which toggles this popup renders — each id is both the storage key and the
 // checkbox's element id. Defaults come from src/core/defaults.js.
@@ -169,7 +181,7 @@ async function renderClaudeUsage({ animate }) {
   // Usage Tracking off: no block at all, just the toggle row under it.
   const { claudeUsageEnabled } = await chrome.storage.sync.get({ claudeUsageEnabled: Defaults.claudeUsageEnabled });
   block.hidden = !claudeUsageEnabled;
-  if (!claudeUsageEnabled) { replay?.skip(); return; }
+  if (!claudeUsageEnabled) { replay?.skip(); usageLaidOut(); return; }
   const { claudeOrgId, claudeUsage = {} } = await chrome.storage.local.get(['claudeOrgId', 'claudeUsage']);
   const view = usageView(claudeOrgId, claudeUsage[claudeOrgId], new Date(), formatElapsed, selectedWeek);
   const main = block.querySelector('.usage-main');
@@ -178,7 +190,7 @@ async function renderClaudeUsage({ animate }) {
   message.hidden = !view.message;
   message.textContent = view.message ?? '';
   main.hidden = !!view.message;
-  if (view.message) return;
+  if (view.message) { usageLaidOut(); return; }
 
   block.classList.toggle('past', view.past);
   renderWeekChips(block.querySelector('.usage-weeks-nav'), view);
@@ -260,6 +272,7 @@ async function renderClaudeUsage({ animate }) {
     if (refreshAfterReplay) { refreshAfterReplay = false; renderClaudeUsage({ animate: false }); }
   };
 
+  usageLaidOut();
   if (!animate || reduceMotion || view.past) {
     finish();
     return;
