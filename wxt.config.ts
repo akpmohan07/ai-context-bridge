@@ -9,6 +9,10 @@ export default defineConfig({
   zip: {
     excludeSources: ['coverage/**', 'test-results/**', 'playwright-report/**', 'e2e/.auth/**'],
   },
+  // Firefox builds are Manifest V2, where chrome.* only takes callbacks and
+  // returns undefined; `browser.*` is the same API with promises. Our code
+  // awaits chrome.* throughout, so point it there for Firefox.
+  vite: ({ browser }) => (browser === 'firefox' ? { define: { chrome: 'browser' } } : {}),
   hooks: {
     // WXT adds a runtime-registered content script's matches to
     // host_permissions. The "Worth it?" Inoreader script (#39) must stay
