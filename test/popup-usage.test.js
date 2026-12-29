@@ -104,3 +104,29 @@ describe('popup usage block', () => {
     await vi.waitFor(() => expect($('#claudeUsage').hidden).toBe(true));
   });
 });
+
+describe('popup highlights the setting for the current page (#42)', () => {
+  const open = async (url) => {
+    chrome = fakeChrome({ local: stored });
+    chrome.tabs.query = async () => [{ url }];
+    vi.stubGlobal('chrome', chrome);
+    document.body.innerHTML = bodyHtml;
+    await import('../entrypoints/popup/main.js');
+    await new Promise(r => setTimeout(r, 250));
+  };
+  const highlighted = () => [...document.querySelectorAll('.highlight input')].map(el => el.id);
+
+  it('marks that one row, lets it fade, and changes no setting', async () => {
+    await open('https://www.youtube.com/watch?v=1');
+    expect(highlighted()).toEqual(['youtubeEnabled']);
+    expect(chrome.storage.sync.data).toEqual({});
+    $('.highlight').dispatchEvent(new Event('animationend'));
+    expect(highlighted()).toEqual([]);
+  });
+
+  it('marks nothing on other pages and keeps the default order', async () => {
+    await open('https://example.com/');
+    expect(highlighted()).toEqual([]);
+    expect([...document.querySelectorAll('.section')].map(s => s.dataset.section)).toEqual(['claude', 'chatgpt', 'gemini', 'sources']);
+  });
+});

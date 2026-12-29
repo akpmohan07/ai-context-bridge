@@ -73,6 +73,20 @@ body {
     border-bottom: none;
 }
 
+/* The setting for the page you're on, pointed out when the popup opens (#42). */
+.setting-row.highlight {
+    scroll-margin-top: 8px;
+    animation: row-highlight 2.4s ease-out;
+}
+
+@keyframes row-highlight {
+    0%, 45% {
+        background: color-mix(in srgb, var(--accent) 22%, transparent);
+        box-shadow: -16px 0 0 color-mix(in srgb, var(--accent) 22%, transparent), 16px 0 0 color-mix(in srgb, var(--accent) 22%, transparent);
+    }
+    100% { background: transparent; }
+}
+
 .setting-info {
     flex: 1;
     margin-right: 16px;
