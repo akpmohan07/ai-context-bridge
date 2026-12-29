@@ -34,7 +34,14 @@ export class AIPlatform {
         const id = crypto.randomUUID();
         // window.open first, synchronously in the click gesture — an await
         // before it (a large storage write) can get the popup blocked.
-        window.open(`${await this.newChatUrl()}#acb=${id}`, '_blank');
+        const url = `${await this.newChatUrl()}#acb=${id}`;
+        // Blocked when reading the page outlasted the click gesture (a slow
+        // YouTube transcript, ~5s). The background can open tabs without one.
+        if (window.open(url, '_blank') === null) {
+            chrome.runtime.sendMessage({ action: 'openHandoffTab', url }).catch((e) => {
+                console.warn(`[ACB] ${this.name}: could not open a tab:`, e.message);
+            });
+        }
         await chrome.storage.local.set({
             [HANDOFF_PREFIX + id]: { text, ts: Date.now() },
         });

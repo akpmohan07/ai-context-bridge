@@ -14,15 +14,17 @@ export const Formatter = (() => {
 
     // options:
     //   communityLabel {string}  e.g. "Subreddit" — omitted if not provided
+    //   titleLabel     {string}  prefix for the title — defaults to "Thread"
+    //   bodyLabel      {string}  prefix for the body — defaults to "Post"
     //   scoreLabel     {string}  prefix before score e.g. "↑" — omitted if not provided
     //   itemsLabel     {string}  e.g. "Comments" — defaults to "Comments"
     function format(doc, options = {}) {
-        const { communityLabel, scoreLabel = '', itemsLabel = 'Comments' } = options;
+        const { communityLabel, titleLabel = 'Thread', bodyLabel = 'Post', scoreLabel = '', itemsLabel = 'Comments' } = options;
         let output = '';
 
         if (communityLabel && doc.community) output += `${communityLabel}: ${doc.community}\n`;
-        if (doc.title)                        output += `Thread: ${doc.title}\n`;
-        if (doc.body)                         output += `Post: ${doc.body}\n`;
+        if (doc.title)                        output += `${titleLabel}: ${doc.title}\n`;
+        if (doc.body)                         output += `${bodyLabel}: ${doc.body}\n`;
 
         if (doc.items && doc.items.length > 0) {
             output += `\n${itemsLabel}:\n---\n`;

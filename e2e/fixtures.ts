@@ -5,6 +5,15 @@ import path from 'node:path';
 // process.cwd() is the repo root — playwright is always invoked from there (see package.json's test:e2e).
 const EXTENSION_PATH = path.join(process.cwd(), '.output', 'chrome-mv3');
 
+// No window on a developer's machine, so a run never takes over the screen.
+// HEADED=1 shows it; CI is always headed, under xvfb (.github/workflows/ci.yml).
+const WINDOWLESS = !process.env.CI && !process.env.HEADED;
+
+// For specs on sites whose Cloudflare check turns windowless browsers away
+// (403 on medium.com and chatgpt.com). Call at the top of the file.
+export const skipWhenWindowless = () =>
+  test.skip(WINDOWLESS, 'site blocks windowless browsers: run with HEADED=1, or let CI cover it');
+
 export const test = base.extend<{
   context: BrowserContext;
   extensionId: string;
@@ -17,13 +26,14 @@ export const test = base.extend<{
       );
     }
     const context = await chromium.launchPersistentContext('', {
-      // Chrome extensions don't load in classic headless mode (confirmed locally:
-      // the context launches but never gets a serviceworker event and closes).
-      // CI runs this under xvfb — see .github/workflows/e2e.yml.
-      headless: false,
+      // Extensions need Chromium's *new* headless mode, which channel 'chromium'
+      // opts into; the default headless shell can't load them.
+      channel: 'chromium',
+      headless: WINDOWLESS,
       args: [
         `--disable-extensions-except=${EXTENSION_PATH}`,
         `--load-extension=${EXTENSION_PATH}`,
+        '--mute-audio', // the YouTube spec plays real videos
       ],
     });
     await use(context);

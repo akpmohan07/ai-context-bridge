@@ -31,6 +31,7 @@ AI Context Bridge is a Chrome extension that bridges content from the web into y
 **Sources → Destinations:**
 - Reddit thread → Claude, ChatGPT, Gemini, or clipboard
 - Medium article → Claude, ChatGPT, Gemini, or clipboard
+- YouTube video (with transcript) → Claude, ChatGPT, Gemini, or clipboard
 - ChatGPT conversation → Claude (summarize & continue, or get a second opinion)
 
 **On-platform extras:**
@@ -78,6 +79,9 @@ An "Open in AI ▼" button appears on any Reddit thread. Click to choose:
 
 **Medium**
 Same dropdown appears on any Medium article, with the same four destinations.
+
+**YouTube**
+**Open in AI** sits next to Like on any video page. It sends the video's details, transcript (up to about 3 hours), and its top and latest comments.
 
 ### ChatGPT
 

@@ -15,6 +15,10 @@ Full feature catalog. See [ARCHITECTURE.md](../ARCHITECTURE.md) for architecture
 | Medium article → ChatGPT | Medium | ChatGPT | Feature |
 | Medium article → Gemini | Medium | Gemini | Feature |
 | Medium article → Clipboard | Medium | N/A | Feature |
+| YouTube video → Claude | YouTube | Claude | Feature |
+| YouTube video → ChatGPT | YouTube | ChatGPT | Feature |
+| YouTube video → Gemini | YouTube | Gemini | Feature |
+| YouTube video → Clipboard | YouTube | N/A | Feature |
 | ChatGPT: Summarize and Continue | ChatGPT | ChatGPT | Feature |
 | ChatGPT: Get Claude's Opinion | ChatGPT | Claude | Feature |
 | ChatGPT: Time Awareness | ChatGPT | N/A | Feature |

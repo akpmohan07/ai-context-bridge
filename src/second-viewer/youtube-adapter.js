@@ -42,7 +42,7 @@ function frame() {
 }
 
 // Captions need YouTube's own player object, so the page-world script fetches them.
-function context() {
+export function pageContext() {
   return new Promise((resolve) => {
     const req = Math.random().toString(36).slice(2);
     const onReply = (e) => {
@@ -72,7 +72,7 @@ const handlers = {
     return status();
   },
   frame: async () => frame(),
-  context: () => context(),
+  context: () => pageContext(),
 };
 
 export function youtubeAdapter() {

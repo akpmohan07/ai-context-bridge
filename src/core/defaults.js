@@ -40,6 +40,9 @@ export const Defaults = {
     // Same, on Medium articles.
     mediumEnabled: true,
 
+    // "Open in AI" button next to Like on YouTube video pages (#44).
+    youtubeEnabled: true,
+
     // ---- Claude platform config --------------------------------------------
 
     // Model sent with handoffs, as &model= on the claude.ai/new URL.

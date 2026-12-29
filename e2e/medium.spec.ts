@@ -1,6 +1,8 @@
 import type { APIRequestContext, BrowserContext, Locator, Page } from '@playwright/test';
-import { test, expect } from './fixtures';
+import { test, expect, skipWhenWindowless } from './fixtures';
 import { DESTINATIONS, assertDestinationHandoff } from './helpers';
+
+skipWhenWindowless();
 
 // Discovers a live article via Medium's public tag RSS feed rather than
 // hardcoding a URL that will eventually 404 or get paywalled. The <channel>

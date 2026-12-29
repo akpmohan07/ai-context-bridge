@@ -168,6 +168,10 @@ export default defineBackground(() => {
         .catch(e => sendResponse({ error: e.message }));
       return true;
     }
+    if (message.action === "openHandoffTab") {
+      // A source page's popup was blocked (src/ai-platforms/base.js).
+      chrome.tabs.create({ url: message.url, openerTabId: sender.tab?.id, index: sender.tab ? sender.tab.index + 1 : undefined });
+    }
     if (message.action === "getTabId") {
       sendResponse({ tabId: sender.tab.id });
     }
