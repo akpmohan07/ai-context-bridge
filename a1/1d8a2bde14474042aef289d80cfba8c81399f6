@@ -1,0 +1,60 @@
+src/second-viewer/youtube-adapter.js
+  s_fd3983c2e9045d::t_d033889c74da11 45,75
+src/ui/open-in-ai.js
+  s_fd3983c2e9045d::t_d033889c74da11 1-57,60-112,115-117
+  s_fd3983c2e9045d::t_3e9f0dcf417505 58-59,113-114
+entrypoints/background.js
+  s_fd3983c2e9045d::t_d033889c74da11 171-174
+src/core/formatter.js
+  s_fd3983c2e9045d::t_d033889c74da11 17-18,22,26-27
+e2e/fixtures.ts
+  s_fd3983c2e9045d::t_81c6328cad6bd2 27
+src/ai-platforms/base.js
+  s_fd3983c2e9045d::t_d033889c74da11 37-39,41-44
+  s_fd3983c2e9045d::t_0b7c10cce7e92f 40
+PRIVACY.md
+  s_fd3983c2e9045d::t_d033889c74da11 7
+src/content-sources/youtube-parse.js
+  s_fd3983c2e9045d::t_d033889c74da11 1-105
+docs/features.md
+  s_fd3983c2e9045d::t_d033889c74da11 18-21
+README.md
+  s_fd3983c2e9045d::t_d033889c74da11 34,83-84
+  s_fd3983c2e9045d::t_3db0d36e8afdc3 85
+src/core/defaults.js
+  s_fd3983c2e9045d::t_d033889c74da11 43-45
+vitest.config.js
+  s_fd3983c2e9045d::t_d033889c74da11 25
+entrypoints/popup/index.html
+  s_fd3983c2e9045d::t_d033889c74da11 169-175
+  s_fd3983c2e9045d::t_5c654ab0342b0a 167-168
+entrypoints/youtube-ai.content.js
+  s_fd3983c2e9045d::t_d033889c74da11 1-29
+entrypoints/popup/main.js
+  s_fd3983c2e9045d::t_d033889c74da11 37,47
+src/content-sources/youtube.js
+  s_fd3983c2e9045d::t_d033889c74da11 1-98,102-106
+  s_fd3983c2e9045d::t_9ae22dbc634549 99-101
+CHANGELOG.md
+  s_fd3983c2e9045d::t_d033889c74da11 7-9
+test/youtube.test.js
+  s_fd3983c2e9045d::t_d033889c74da11 1-90
+e2e/youtube.spec.ts
+  s_fd3983c2e9045d::t_d93fa8c6f438c0 1-63
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "a11d8a2bde14474042aef289d80cfba8c81399f6",
+  "prompts": {},
+  "sessions": {
+    "s_fd3983c2e9045d": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "3b2c4592-0b77-4864-9db0-42af3645d01d",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "Mohankumar Muthusamy <akpmohan07@gmail.com>"
+    }
+  }
+}
