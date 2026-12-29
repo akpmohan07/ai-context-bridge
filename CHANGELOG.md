@@ -10,6 +10,7 @@ All notable changes to this project are documented here. Format follows [Keep a 
 - The popup highlights the setting for the page you're on ([#42](https://github.com/akpmohan07/ai-context-bridge/issues/42)).
 
 ### Fixed
+- Firefox: handoffs, popup settings and background features now work. They failed because Firefox's `chrome.*` calls return no promises ([#46](https://github.com/akpmohan07/ai-context-bridge/issues/46)).
 - Usage: after a mid-week limit reset, past days keep what was used on them, and finished weeks and efficiency count usage from before the reset ([#43](https://github.com/akpmohan07/ai-context-bridge/issues/43)).
 
 ## [2.1.0] - 2026-12-01
