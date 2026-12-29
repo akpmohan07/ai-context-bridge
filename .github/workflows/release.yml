@@ -35,6 +35,9 @@ jobs:
       - name: Build + zip (Chrome/Edge)
         run: npm run zip
 
+      - name: Check every permission is used
+        run: npm run audit:permissions
+
       - name: Build + zip (Firefox, plus required sources zip)
         run: npm run zip:firefox
 
