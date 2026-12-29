@@ -1,0 +1,35 @@
+CHANGELOG.md
+  s_fd3983c2e9045d::t_06240058204d28 8
+README.md
+  s_fd3983c2e9045d::t_57c609efdfeb3a 84
+e2e/youtube.spec.ts
+  s_fd3983c2e9045d::t_51dc1d3b0f657a 8,38-39,51-52,56
+entrypoints/youtube-main.content.js
+  s_fd3983c2e9045d::t_2e11a64a9e5ad6 2-12,32-40
+src/content-sources/youtube-comments.js
+  s_fd3983c2e9045d::t_e2e29ff7a43e73 1-73
+src/content-sources/youtube-parse.js
+  s_fd3983c2e9045d::t_9b7c6b7804401b 1-2,5,7,61-63,65-70,72-74
+src/content-sources/youtube.js
+  s_fd3983c2e9045d::t_abf5682ab673ac 6,9-11,17-37,48,55-58,62-64,82,87-88,95-99
+test/youtube.test.js
+  s_fd3983c2e9045d::t_0eca470f253852 3,5,50-76,78-95,110
+vitest.config.js
+  s_fd3983c2e9045d::t_53b1d41033b3f5 26
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "84c9214365bf8bf14cb2c8f134ab860e06e88248",
+  "prompts": {},
+  "sessions": {
+    "s_fd3983c2e9045d": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "3b2c4592-0b77-4864-9db0-42af3645d01d",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "Mohankumar Muthusamy <akpmohan07@gmail.com>"
+    }
+  }
+}
