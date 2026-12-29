@@ -1,4 +1,6 @@
-import { test, expect } from './fixtures';
+import { test, expect, skipWhenWindowless } from './fixtures';
+
+skipWhenWindowless();
 
 // The handoff round-trip needs a logged-in ChatGPT now (logged-out visitors
 // get a login wall), so it lives in chatgpt-handoff.spec.ts, connected tier.
