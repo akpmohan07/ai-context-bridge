@@ -173,8 +173,7 @@ code, old and new, discovered only when Edge's justification form forced the
 question. Don't wait for a store form to prompt this again:
 
 ```sh
-grep -rn "chrome\.<api>\." src/ entrypoints/          # per declared permission
-grep -rn "<api>\." .output/chrome-mv3/*.js .output/chrome-mv3/**/*.js  # compiled output too
+npm run build && npm run audit:permissions   # release.yml runs it too
 ```
 Remove anything declared in `wxt.config.ts`'s `permissions`/`host_permissions`
 that has zero real call sites in both source and the compiled build. Fewer
