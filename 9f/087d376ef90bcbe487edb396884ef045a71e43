@@ -1,0 +1,19 @@
+e2e/youtube.spec.ts
+  s_fd3983c2e9045d::t_727e671316fc5c 74-84
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "9f087d376ef90bcbe487edb396884ef045a71e43",
+  "prompts": {},
+  "sessions": {
+    "s_fd3983c2e9045d": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "3b2c4592-0b77-4864-9db0-42af3645d01d",
+        "model": "unknown"
+      },
+      "human_author": "Mohankumar Muthusamy <akpmohan07@gmail.com>"
+    }
+  }
+}
