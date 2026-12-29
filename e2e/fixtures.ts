@@ -24,6 +24,7 @@ export const test = base.extend<{
       args: [
         `--disable-extensions-except=${EXTENSION_PATH}`,
         `--load-extension=${EXTENSION_PATH}`,
+        '--mute-audio', // the YouTube spec plays real videos
       ],
     });
     await use(context);

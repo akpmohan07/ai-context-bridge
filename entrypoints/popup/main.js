@@ -34,7 +34,7 @@ document.querySelectorAll('.section').forEach(el => {
         const top = host.endsWith('claude.ai') ? 'claude'
                   : host.endsWith('chatgpt.com') ? 'chatgpt'
                   : host.endsWith('gemini.google.com') ? 'gemini'
-                  : (host.endsWith('reddit.com') || host.endsWith('medium.com')) ? 'sources'
+                  : (host.endsWith('reddit.com') || host.endsWith('medium.com') || host.endsWith('youtube.com')) ? 'sources'
                   : null;
         if (top) order.unshift(...order.splice(order.indexOf(top), 1));
     } catch { /* no tabs permission / no active tab — default order */ }
@@ -44,7 +44,7 @@ document.querySelectorAll('.section').forEach(el => {
 // Which toggles this popup renders — each id is both the storage key and the
 // checkbox's element id. Defaults come from src/core/defaults.js.
 const TOGGLES = [
-    'redditEnabled', 'mediumEnabled',
+    'redditEnabled', 'mediumEnabled', 'youtubeEnabled',
     'claudeTimerEnabled', 'soundsEnabled',
     'chatgptTimerEnabled', 'chatgptEnabled',
     'geminiTimerEnabled',
