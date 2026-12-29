@@ -5,7 +5,7 @@ All notable changes to this project are documented here. Format follows [Keep a 
 ## [Unreleased]
 
 ### Added
-- **YouTube → Open in AI** ([#44](https://github.com/akpmohan07/ai-context-bridge/issues/44)): a button next to Like on video pages sends the title, description, timestamped transcript and loaded comments to Claude, ChatGPT, Gemini or the clipboard. A **YouTube** toggle in the popup turns it off.
+- **YouTube → Open in AI** ([#44](https://github.com/akpmohan07/ai-context-bridge/issues/44)): a button next to Like on video pages sends the title, description, timestamped transcript, and top and latest comments to Claude, ChatGPT, Gemini or the clipboard. A **YouTube** toggle in the popup turns it off.
 
 ## [2.1.0] - 2026-12-01
 

@@ -5,7 +5,7 @@ import { DESTINATIONS, assertDestinationHandoff } from './helpers';
 // "Open in AI" on YouTube video pages (#44), against live YouTube. The two
 // oldest, most stable videos going: neither is likely to disappear.
 const VIDEO = { id: 'dQw4w9WgXcQ', title: /Never Gonna Give You Up/ };
-const OTHER = { id: 'jNQXAC9IVRw', title: /Me at the zoo/ };
+const OTHER = { id: 'jNQXAC9IVRw' }; // Me at the zoo
 
 const button = (page: Page) => page.locator('.acb-open-in-ai');
 
@@ -35,6 +35,8 @@ test('YouTube: copies details and transcript, and follows an in-page navigation'
   const first = await copied(context, page);
   expect(first).toMatch(VIDEO.title);
   expect(first).toMatch(/Transcript \(en.*\):\n\[0:\d\d\]/);
+  expect(first).toMatch(/Top comments:\n---\n👍/);
+  expect(first).toMatch(/Latest comments:\n---\n👍/);
 
   // Same document, new video: what a click on a suggested video does.
   await page.evaluate((id) => {
@@ -46,11 +48,12 @@ test('YouTube: copies details and transcript, and follows an in-page navigation'
     } });
   }, OTHER.id);
   await expect(page).toHaveURL(new RegExp(OTHER.id), { timeout: 15_000 });
-  await expect(page).toHaveTitle(OTHER.title, { timeout: 15_000 });
+  // Not the tab title: on CI YouTube can leave that as a bare "YouTube".
+  await expect(page.locator(`ytd-watch-flexy[video-id="${OTHER.id}"]`)).toBeAttached({ timeout: 15_000 });
   expect(await page.evaluate(() => (window as any).__sameDocument)).toBe(true);
   await expect(button(page)).toHaveCount(1);
   const second = await copied(context, page);
-  expect(second).toMatch(OTHER.title);
+  expect(second).toContain(`watch?v=${OTHER.id}`);
   expect(second).not.toMatch(VIDEO.title);
 });
 

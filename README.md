@@ -81,7 +81,7 @@ An "Open in AI ▼" button appears on any Reddit thread. Click to choose:
 Same dropdown appears on any Medium article, with the same four destinations.
 
 **YouTube**
-**Open in AI** sits next to Like on any video page. It sends the video's details, transcript and any comments already loaded on the page.
+**Open in AI** sits next to Like on any video page. It sends the video's details, transcript (up to about 3 hours), and its top and latest comments.
 
 ### ChatGPT
 

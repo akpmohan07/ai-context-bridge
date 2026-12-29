@@ -1,7 +1,8 @@
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import {
-  buildBody, capTranscript, parseComments, parseLikes, srv3ToTranscript, timestamp, watchVideoId,
+  buildBody, capTranscript, commentItems, parseLikes, srv3ToTranscript, timestamp, watchVideoId,
 } from '../src/content-sources/youtube-parse.js';
+import { fetchComments } from '../src/content-sources/youtube-comments.js';
 import { GeminiPlatform } from '../src/ai-platforms/gemini.js';
 
 const srv3 = (ps) => `<?xml version="1.0" encoding="utf-8" ?><timedtext format="3"><body>${ps}</body></timedtext>`;
@@ -46,16 +47,52 @@ describe('parseLikes', () => {
   });
 });
 
-describe('parseComments', () => {
-  const thread = (v, text, likes = '5') => {
-    const el = document.createElement('div');
-    el.innerHTML = `<a id="author-text"> @ann </a><span id="published-time-text"><a href="/watch?v=${v}&lc=1">1d</a></span>
-      <span id="content-text">${text}</span><span id="vote-count-middle">${likes}</span>`;
-    return el;
+describe('commentItems', () => {
+  const c = (text, more = {}) => ({ id: text, author: '@ann', owner: false, when: '1 day ago', likes: '1.2K', text, ...more });
+  it("keeps YouTube's order, labels them, and skips one that doesn't fit", () => {
+    const items = commentItems([c('one two', { owner: true }), c('far too long for this'), c('ok', { when: '', likes: ' ' })], 3);
+    expect(items.map((i) => [i.author, i.score, i.text])).toEqual([
+      ['@ann (channel owner, 1 day ago)', 1200, 'one two'], ['@ann', 0, 'ok'],
+    ]);
+  });
+});
+
+describe('fetchComments', () => {
+  const entity = (id, replyLevel = 0) => ({ payload: { commentEntityPayload: {
+    properties: { commentId: id, content: { content: `text\n${id}` }, publishedTime: 'now', replyLevel },
+    author: { displayName: '@' + id }, toolbar: { likeCountNotliked: '3' },
+  } } });
+  const page = (ids, next, extra = {}) => ({
+    frameworkUpdates: { entityBatchUpdate: { mutations: [{}, ...ids.map((i) => entity(i)), entity('reply', 1)] } },
+    onResponseReceivedEndpoints: [{ appendContinuationItemsAction: { continuationItems: next
+      ? [{ continuationItemRenderer: { continuationEndpoint: { continuationCommand: { token: next } } } }] : [] } }],
+    ...extra,
+  });
+  const command = (token) => ({ serviceEndpoint: { continuationCommand: { token } } });
+  const watch = { contents: [{ itemSectionRenderer: { sectionIdentifier: 'related', token: 'no' } },
+    { itemSectionRenderer: { sectionIdentifier: 'comment-item-section', contents: [{ token: 'T1' }] } }] };
+  const responses = {
+    T1: page(['a', 'b'], 'T2', { header: { sortFilterSubMenuRenderer: { subMenuItems: [command('T1'), command('N1')] } } }),
+    T2: page(['c'], 'T3'), T3: page(['never']), N1: page(['b', 'x'], 'N2'), N2: page(['y']),
   };
-  it("drops the previous video's comments and empty ones", () => {
-    const items = parseComments([thread('new', 'good\n one'), thread('old', 'stale'), thread('new', ' '), document.createElement('div')], 'new');
-    expect(items).toEqual([{ author: '@ann', score: 5, text: 'good one', depth: 0, children: [] }]);
+  const post = (over = {}) => async ({ videoId, continuation }) => {
+    if (videoId) return watch;
+    const r = { ...responses, ...over }[continuation];
+    if (!r) throw new Error('down');
+    return r;
+  };
+  const ids = ({ top, latest }) => [top, latest].map((l) => l.map((c) => c.id).join(''));
+
+  it('reads two pages of each sort, without replies or repeats', async () => {
+    const result = await fetchComments('v', post());
+    expect(ids(result)).toEqual(['abc', 'xy']);
+    expect(result.top[0]).toEqual({ id: 'a', author: '@a', owner: false, when: 'now', likes: '3', text: 'text a' });
+  });
+  it('keeps what it has when a later page or the Newest sort fails', async () => {
+    expect(ids(await fetchComments('v', post({ T2: null, N1: null })))).toEqual(['ab', '']);
+  });
+  it('is empty when comments are turned off', async () => {
+    expect(await fetchComments('v', async () => ({}))).toEqual({ top: [], latest: [] });
   });
 });
 
@@ -70,7 +107,7 @@ describe('buildBody', () => {
     expect(buildBody({ videoId: 'abc', srv3: null })).toContain('[No transcript was available');
   });
   it('says when the transcript or description was cut', () => {
-    const body = buildBody({ videoId: 'abc', description: 'd'.repeat(3000), srv3: srv3(`<p t="0">${'x'.repeat(80_000)}</p>`) });
+    const body = buildBody({ videoId: 'abc', description: 'd'.repeat(3000), srv3: srv3(`<p t="0">${'x'.repeat(200_000)}</p>`) });
     expect(body).toContain('d…');
     expect(body).toContain('[Transcript cut here');
   });

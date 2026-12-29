@@ -23,6 +23,7 @@ module.exports = defineConfig({
         'src/content-sources/reddit-parse.js',
         'src/content-sources/medium-markdown.js',
         'src/content-sources/youtube-parse.js',
+        'src/content-sources/youtube-comments.js',
         'src/time/time-logic.js',
         'src/status/format.js',
         'src/usage/claude-usage.js',

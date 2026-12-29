@@ -1,17 +1,39 @@
 import { ContentSource } from './base.js';
-import { Budget } from '../core/budget.js';
 import { Formatter } from '../core/formatter.js';
 import { createContentDocument } from '../core/schema.js';
 import { createOpenInAI } from '../ui/open-in-ai.js';
 import { pageContext } from '../second-viewer/youtube-adapter.js';
-import { buildBody, parseComments, watchVideoId } from './youtube-parse.js';
+import { buildBody, commentItems, watchVideoId } from './youtube-parse.js';
 
 const CONTEXT_TIMEOUT_MS = 20_000;
-const COMMENT_WORD_BUDGET = 1000;
+const COMMENTS_TIMEOUT_MS = 8_000;
+const TOP_COMMENT_WORDS = 1500;
+const LATEST_COMMENT_WORDS = 1000;
 
 const timeout = (ms) => new Promise((_, reject) => {
     setTimeout(() => reject(new Error('YouTube took too long to answer, reload the page and try again')), ms);
 });
+
+// Asks the page-world script (youtube-main.content.js) for the comments. They're
+// extra, so any failure means "none" rather than holding up the transcript.
+function pageComments(videoId) {
+    return new Promise((resolve) => {
+        const req = crypto.randomUUID();
+        const finish = (result) => {
+            clearTimeout(timer);
+            document.removeEventListener('acb-comments', onReply);
+            if (result.error) console.warn('[ACB] YouTube: no comments:', result.error);
+            resolve({ top: result.top ?? [], latest: result.latest ?? [] });
+        };
+        const onReply = (e) => {
+            const msg = JSON.parse(e.detail || '{}');
+            if (msg.req === req) finish(msg.result);
+        };
+        const timer = setTimeout(() => finish({ error: 'timed out' }), COMMENTS_TIMEOUT_MS);
+        document.addEventListener('acb-comments', onReply);
+        document.dispatchEvent(new CustomEvent('acb-get-comments', { detail: JSON.stringify({ req, videoId }) }));
+    });
+}
 
 export class YouTubeSource extends ContentSource {
     constructor() {
@@ -23,19 +45,23 @@ export class YouTubeSource extends ContentSource {
         return !!watchVideoId(location.href);
     }
 
-    // Details and captions, read once per video. Starts when the menu opens, so
+    // Details, captions and comments, read once per video. Starts when the menu opens, so
     // it's usually ready by the time a destination is picked.
     _context() {
         const id = watchVideoId(location.href);
         if (!id) return Promise.reject(new Error('no video on this page'));
         if (this._loading?.id === id) return this._loading.promise;
 
-        const promise = Promise.race([pageContext(), timeout(CONTEXT_TIMEOUT_MS)]).then((ctx) => {
+        const promise = Promise.all([
+            Promise.race([pageContext(), timeout(CONTEXT_TIMEOUT_MS)]),
+            pageComments(id),
+        ]).then(([ctx, comments]) => {
             // With a videoId, `error` only means the captions failed.
             if (!ctx?.videoId) throw new Error(ctx?.error || 'could not read this video');
             if (ctx.videoId !== id) throw new Error('the video changed, try again');
-            console.log('[ACB] YouTube: %s read, transcript: %s', id, ctx.srv3 ? `yes (${ctx.track?.via})` : `no (${ctx.error})`);
-            return ctx;
+            console.log('[ACB] YouTube: %s read, transcript: %s, comments: %d top, %d latest', id,
+                ctx.srv3 ? `yes (${ctx.track?.via})` : `no (${ctx.error})`, comments.top.length, comments.latest.length);
+            return { ...ctx, comments };
         });
         const entry = { id, promise };
         this._loading = entry;
@@ -53,22 +79,24 @@ export class YouTubeSource extends ContentSource {
             sourceUrl: `https://www.youtube.com/watch?v=${ctx.videoId}`,
             platform: 'youtube',
             community: ctx.channel ?? '',
-            items: parseComments(document.querySelectorAll('ytd-comment-thread-renderer'), ctx.videoId),
+            items: commentItems(ctx.comments.top, TOP_COMMENT_WORDS),
         });
     }
 
     async getFormattedContent() {
-        const doc = await this.fetchContent();
-        // The transcript has its own limit (youtube-parse.js), so comments get
-        // a budget of their own instead of what the transcript leaves over.
-        const { items } = Budget.trim({ items: doc.items }, COMMENT_WORD_BUDGET);
-        return Formatter.format({ ...doc, items }, {
+        const { comments } = await this._context();
+        const main = Formatter.format(await this.fetchContent(), {
             communityLabel: 'Channel',
             titleLabel: 'Video',
             bodyLabel: 'Details',
             scoreLabel: '👍',
             itemsLabel: 'Top comments',
         });
+        const latest = Formatter.format(
+            { items: commentItems(comments.latest, LATEST_COMMENT_WORDS) },
+            { scoreLabel: '👍', itemsLabel: 'Latest comments' },
+        );
+        return [main, latest].filter(Boolean).join('\n\n');
     }
 
     injectUI(actions) {

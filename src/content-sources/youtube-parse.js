@@ -1,10 +1,10 @@
-// Pure helpers for the YouTube source (#44): caption XML and comment elements
-// in, text out. No chrome, no fetch — unit-tested in test/youtube.test.js.
+// Pure helpers for the YouTube source (#44): captions and comments in,
+// text out. No chrome, no fetch — unit-tested in test/youtube.test.js.
 import { createItem } from '../core/schema.js';
 
-// About 12,000 words, or 80 minutes of speech. Counted in characters so it also
+// About 3 hours of speech (a fast 2h55m podcast has to fit). Counted in characters so it also
 // holds for languages written without spaces.
-export const MAX_TRANSCRIPT_CHARS = 70_000;
+export const MAX_TRANSCRIPT_CHARS = 180_000;
 const MAX_DESCRIPTION_CHARS = 2_000;
 const PARAGRAPH_SECONDS = 60;
 
@@ -58,20 +58,20 @@ export function parseLikes(text) {
         : Number(m[1].replace(/[.,]/g, ''));
 }
 
-// Top-level comments already loaded on the page. YouTube keeps the previous
-// video's comments around for a moment after navigating, so each one must link
-// to this video.
-export function parseComments(threads, videoId) {
+// Comments from youtube-comments.js → Items, in YouTube's order, stopping at a
+// word limit. One that doesn't fit is skipped, so a single essay can't end the list.
+export function commentItems(comments, maxWords) {
     const items = [];
-    for (const thread of threads) {
-        const href = thread.querySelector('#published-time-text a')?.getAttribute('href');
-        if (!href || new URL(href, 'https://www.youtube.com').searchParams.get('v') !== videoId) continue;
-        const text = thread.querySelector('#content-text')?.textContent.replace(/\s+/g, ' ').trim();
-        if (!text) continue;
+    let left = maxWords;
+    for (const c of comments) {
+        const words = c.text.split(/\s+/).length;
+        if (words > left) continue;
+        left -= words;
+        const notes = [c.owner && 'channel owner', c.when].filter(Boolean).join(', ');
         items.push(createItem({
-            author: thread.querySelector('#author-text')?.textContent.trim() ?? '',
-            score: parseLikes(thread.querySelector('#vote-count-middle')?.textContent),
-            text,
+            author: notes ? `${c.author} (${notes})` : c.author,
+            score: parseLikes(c.likes),
+            text: c.text,
         }));
     }
     return items;
