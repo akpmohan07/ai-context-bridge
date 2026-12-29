@@ -1,0 +1,39 @@
+e2e/selection-menu.spec.ts
+  s_fd3983c2e9045d::t_fdeaa480227e9b 1-22,27-30
+  s_fd3983c2e9045d::t_82edbcbbb50865 23-26
+wxt.config.ts
+  s_fd3983c2e9045d::t_fdeaa480227e9b 30-32
+entrypoints/background.js
+  s_fd3983c2e9045d::t_fdeaa480227e9b 7-8,102-106,180
+src/ai-platforms/base.js
+  s_fd3983c2e9045d::t_fdeaa480227e9b 15-20,56-61
+  s_fd3983c2e9045d::t_e60038ad3d4e8e 62-63
+test/selection-menu.test.js
+  s_fd3983c2e9045d::t_fdeaa480227e9b 1-75
+src/selection/selection-menu.js
+  s_fd3983c2e9045d::t_fdeaa480227e9b 1-71
+CHANGELOG.md
+  s_fd3983c2e9045d::t_d80d13c1a4f3f7 9-13
+PRIVACY.md
+  s_fd3983c2e9045d::t_4a22e678a2f5c4 8-9,27
+README.md
+  s_fd3983c2e9045d::t_13b444520eceea 35,87-89,122
+docs/features.md
+  s_fd3983c2e9045d::t_03c8f2a37cffbc 22,36
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "9255979b0be230d8a69de266fd68cb0ab43e2bae",
+  "prompts": {},
+  "sessions": {
+    "s_fd3983c2e9045d": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "3b2c4592-0b77-4864-9db0-42af3645d01d",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "Mohankumar Muthusamy <akpmohan07@gmail.com>"
+    }
+  }
+}
