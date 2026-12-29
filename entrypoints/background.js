@@ -4,6 +4,8 @@ import { startSecondViewerLink, secondViewerState } from '../src/second-viewer/l
 import { formatStatus } from '../src/status/format.js';
 import { NATIVE_HOST, INOREADER_ORIGINS } from '../src/worth-it/badge.js';
 import { Defaults } from '../src/core/defaults.js';
+import { openTabBeside } from '../src/ai-platforms/base.js';
+import { createSelectionMenu, handleSelectionClick } from '../src/selection/selection-menu.js';
 
 // "Worth it?" (#39): the Inoreader badge script is registered at runtime, only
 // while the feature is on and its optional permissions are granted.
@@ -97,6 +99,11 @@ export default defineBackground(() => {
   // Second Viewer link (#36, #40): YouTube and Netflix <-> the Second Viewer app on this machine.
   startSecondViewerLink();
 
+  // Right-click selected text → AI (#23).
+  chrome.runtime.onInstalled.addListener(createSelectionMenu);
+  chrome.runtime.onStartup.addListener(createSelectionMenu);
+  chrome.contextMenus.onClicked.addListener(handleSelectionClick);
+
   // v1.x had one shared `timerEnabled` for Time Awareness; v3 splits it per
   // platform. On update, carry the old value into all three so anyone who
   // turned it off keeps it off. No schema-version framework — one targeted
@@ -170,7 +177,7 @@ export default defineBackground(() => {
     }
     if (message.action === "openHandoffTab") {
       // A source page's popup was blocked (src/ai-platforms/base.js).
-      chrome.tabs.create({ url: message.url, openerTabId: sender.tab?.id, index: sender.tab ? sender.tab.index + 1 : undefined });
+      openTabBeside(message.url, sender.tab);
     }
     if (message.action === "getTabId") {
       sendResponse({ tabId: sender.tab.id });

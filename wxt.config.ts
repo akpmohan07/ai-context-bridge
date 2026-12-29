@@ -27,7 +27,9 @@ export default defineConfig({
     // release-extension skill). 'alarms' = background usage capture (#27).
     // 'scripting' = Second Viewer link (#36/#40): puts the YouTube and Netflix
     // scripts into tabs that were already open at install or reload.
-    permissions: ['webRequest', 'tabs', 'storage', 'alarms', 'scripting'],
+    // 'contextMenus' + 'activeTab' = right-click selected text (#23): activeTab
+    // gives access to the page only for that click.
+    permissions: ['webRequest', 'tabs', 'storage', 'alarms', 'scripting', 'contextMenus', 'activeTab'],
     host_permissions: [
       'https://claude.ai/*', // background usage capture (#27)
       'https://chatgpt.com/*',

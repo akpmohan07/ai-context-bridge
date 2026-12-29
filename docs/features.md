@@ -19,6 +19,7 @@ Full feature catalog. See [ARCHITECTURE.md](../ARCHITECTURE.md) for architecture
 | YouTube video → ChatGPT | YouTube | ChatGPT | Feature |
 | YouTube video → Gemini | YouTube | Gemini | Feature |
 | YouTube video → Clipboard | YouTube | N/A | Feature |
+| Selected text → Claude / ChatGPT / Gemini / Clipboard (right-click) | Any page | All | Feature |
 | ChatGPT: Summarize and Continue | ChatGPT | ChatGPT | Feature |
 | ChatGPT: Get Claude's Opinion | ChatGPT | Claude | Feature |
 | ChatGPT: Time Awareness | ChatGPT | N/A | Feature |
@@ -32,6 +33,7 @@ Full feature catalog. See [ARCHITECTURE.md](../ARCHITECTURE.md) for architecture
 | Second Viewer link: Netflix (state, controls, subtitles) | Netflix | Second Viewer app | Feature |
 | Worth it?: Inoreader badges + YouTube "Score this video" (optional, companion app) | Inoreader / YouTube | N/A | Feature |
 | Popup: feature toggles | Core | N/A | Feature |
+| Popup: highlights the current page's setting | Core | N/A | Feature |
 | Core content pipeline (schema/budget/formatter) | Core | N/A | Feature |
 
 ## Test infrastructure (shipped)
